@@ -10,6 +10,12 @@ import { killProcess } from "./kill-process.js";
 import { restartService } from "./restart-service.js";
 import { freePort } from "./free-port.js";
 import { clearTempFiles } from "./clear-temp-files.js";
+import { networkInfo } from "./network-info.js";
+import { gpuStatus } from "./gpu-status.js";
+import { dockerStatus } from "./docker-status.js";
+import { wslStatus } from "./wsl-status.js";
+import { installedSoftware } from "./installed-software.js";
+import { windowsUpdates } from "./windows-updates.js";
 
 /**
  * Unified tool definition interface.
@@ -170,6 +176,99 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: null, // Summary contains all the useful info
+      };
+    },
+  },
+
+  // ===== ADDITIONAL DIAGNOSTICS =====
+
+  {
+    name: "network_info",
+    description:
+      "Show network adapter configuration including IP addresses, DNS servers, gateway, and public IP with connectivity recommendations",
+    parameters: {},
+    handler: async () => {
+      const result = await networkInfo();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { adapters: result.adapters, dns: result.dns, gateway: result.gateway, publicIp: result.publicIp },
+      };
+    },
+  },
+  {
+    name: "gpu_status",
+    description:
+      "Show GPU information including model, driver version, VRAM, resolution, and utilization with driver update recommendations",
+    parameters: {},
+    handler: async () => {
+      const result = await gpuStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: result.gpus,
+      };
+    },
+  },
+  {
+    name: "docker_status",
+    description:
+      "Check Docker Desktop status: running containers, images, ports in use, and resource consumption. Gracefully handles Docker not being installed.",
+    parameters: {},
+    handler: async () => {
+      const result = await dockerStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { installed: result.installed, running: result.running, containerCount: result.containerCount, images: result.images },
+      };
+    },
+  },
+  {
+    name: "wsl_status",
+    description:
+      "Check WSL (Windows Subsystem for Linux) status: installed distributions, running state, WSL version, and memory usage recommendations",
+    parameters: {},
+    handler: async () => {
+      const result = await wslStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { installed: result.installed, distros: result.distros, defaultDistro: result.defaultDistro, wslVersion: result.wslVersion },
+      };
+    },
+  },
+  {
+    name: "installed_software",
+    description:
+      "List installed programs from Windows registry with version info, publisher, and size. Can search by name. Detects bloatware and duplicate versions.",
+    parameters: {
+      search: z.string().optional().describe("Search filter — match by program name or publisher (omit to list all)"),
+      count: z.number().optional().describe("Maximum number of results to return (default: 50)"),
+    },
+    handler: async (params) => {
+      const result = await installedSoftware({
+        search: params.search as string | undefined,
+        count: params.count as number | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { totalCount: result.totalCount, apps: result.apps.slice(0, 30) },
+      };
+    },
+  },
+  {
+    name: "windows_updates",
+    description:
+      "Check Windows Update health: pending updates, recent install history, auto-update status, and patch recency warnings",
+    parameters: {},
+    handler: async () => {
+      const result = await windowsUpdates();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { pendingCount: result.pendingCount, lastInstallDate: result.lastInstallDate, autoUpdateEnabled: result.autoUpdateEnabled },
       };
     },
   },

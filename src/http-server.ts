@@ -282,6 +282,26 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
     return getToolByName("startup_programs") || null;
   }
 
+  // Additional diagnostics
+  if (lower.match(/\b(network|ip|dns|gateway|adapter|wifi|ethernet|internet.*connect)\b/)) {
+    return getToolByName("network_info") || null;
+  }
+  if (lower.match(/\b(gpu|graphics|video.*card|nvidia|amd|radeon|geforce|display.*driver)\b/)) {
+    return getToolByName("gpu_status") || null;
+  }
+  if (lower.match(/\b(docker|container|image|compose|daemon)\b/)) {
+    return getToolByName("docker_status") || null;
+  }
+  if (lower.match(/\b(wsl|linux|ubuntu|debian|subsystem)\b/)) {
+    return getToolByName("wsl_status") || null;
+  }
+  if (lower.match(/\b(installed|software|program|app|uninstall|what.*(installed|have))\b/)) {
+    return getToolByName("installed_software") || null;
+  }
+  if (lower.match(/\b(update|patch|windows.*update|kb\d|pending.*update|security.*update)\b/)) {
+    return getToolByName("windows_updates") || null;
+  }
+
   // Action tools (only match if actions are enabled)
   if (lower.match(/\b(kill|terminate|end|stop).*(process|task|pid)\b/)) {
     return getToolByName("kill_process") || null;
