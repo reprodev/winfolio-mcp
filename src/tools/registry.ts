@@ -70,6 +70,9 @@ import { windowsSearch } from "./windows-search.js";
 import { vpnStatus } from "./vpn-status.js";
 import { proxySettings } from "./proxy-settings.js";
 import { networkSpeed } from "./network-speed.js";
+import { bitlockerStatus } from "./bitlocker-status.js";
+import { exploitProtection } from "./exploit-protection.js";
+import { privacySettings } from "./privacy-settings.js";
 
 /**
  * Unified tool definition interface.
@@ -867,6 +870,36 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { active: result.active, defender: result.defender, recentThreats: result.recentThreats },
       };
+    },
+  },
+  {
+    name: "bitlocker_status",
+    description:
+      "Check BitLocker drive encryption status: encrypted/decrypted per volume, protection state, encryption method, and key protector types.",
+    parameters: {},
+    handler: async () => {
+      const result = await bitlockerStatus();
+      return { summary: result.summary, recommendations: result.recommendations, data: { volumes: result.volumes, allEncrypted: result.allEncrypted } };
+    },
+  },
+  {
+    name: "exploit_protection",
+    description:
+      "Check Windows exploit mitigations: DEP, ASLR, SEHOP, CFG, Heap Integrity, Credential Guard, and HVCI (Memory Integrity) status.",
+    parameters: {},
+    handler: async () => {
+      const result = await exploitProtection();
+      return { summary: result.summary, recommendations: result.recommendations, data: { systemMitigations: result.systemMitigations, enabledCount: result.enabledCount } };
+    },
+  },
+  {
+    name: "privacy_settings",
+    description:
+      "Audit Windows privacy settings: telemetry level, advertising ID, location, camera/mic access, activity history, and cloud clipboard sync.",
+    parameters: {},
+    handler: async () => {
+      const result = await privacySettings();
+      return { summary: result.summary, recommendations: result.recommendations, data: { settings: result.settings, highConcernCount: result.highConcernCount } };
     },
   },
 

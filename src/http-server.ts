@@ -415,6 +415,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(defender|antivirus|malware|virus|threat|real.?time.*protect|definition)\b/)) {
     return getToolByName("defender_status") || null;
   }
+  if (lower.match(/\b(bitlocker|encrypt.*drive|drive.*encrypt|disk.*encrypt|device.*encrypt)\b/)) {
+    return getToolByName("bitlocker_status") || null;
+  }
+  if (lower.match(/\b(exploit.*protect|dep|aslr|cfg|memory.*integrit|hvci|mitigation)\b/)) {
+    return getToolByName("exploit_protection") || null;
+  }
+  if (lower.match(/\b(privacy|telemetry|advertis.*id|location.*track|data.*collect)\b/)) {
+    return getToolByName("privacy_settings") || null;
+  }
   if (lower.match(/\b(sdk|runtime|dev.*environment|what.*(installed|have).*lang|node.*version|python.*version|java.*version)\b/)) {
     return getToolByName("dev_environments") || null;
   }
