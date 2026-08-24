@@ -2,6 +2,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { systemOverview } from "./tools/system-overview.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -18,24 +19,31 @@ const server = new McpServer({
   version: "0.1.0",
 });
 
-// Placeholder system_overview tool
+// System Overview tool
 server.tool(
   "system_overview",
   "Get a high-level overview of Windows system health including CPU, RAM, uptime, and OS version with actionable recommendations",
   {},
   async () => {
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify({
-            status: "ok",
-            message: "WinPulse MCP Server is running. System overview tool will be implemented with real data in the next update.",
-            placeholder: true,
-          }, null, 2),
-        },
-      ],
-    };
+    try {
+      const result = await systemOverview();
+      const output = [
+        "## System Overview",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
+        "",
+        "## Raw Data",
+        JSON.stringify(result.data, null, 2),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
   }
 );
 
