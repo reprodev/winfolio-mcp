@@ -2,7 +2,9 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 import { systemOverview } from "./tools/system-overview.js";
+import { topProcesses } from "./tools/top-processes.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -37,6 +39,36 @@ server.tool(
         "",
         "## Raw Data",
         JSON.stringify(result.data, null, 2),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// Top Processes tool
+server.tool(
+  "top_processes",
+  "Show the top processes consuming CPU and memory, with recommendations on what to close",
+  {
+    count: z.number().optional().describe("Number of top processes to return (default: 10)"),
+  },
+  async (params) => {
+    try {
+      const result = await topProcesses({ count: params.count });
+      const output = [
+        "## Top Processes",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
+        "",
+        "## Raw Data (by memory)",
+        JSON.stringify(result.byMemory, null, 2),
       ].join("\n");
 
       return { content: [{ type: "text", text: output }] };
