@@ -427,6 +427,18 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(dotnet.*sdk|\.net.*sdk|dotnet.*runtime|dotnet.*version|global.*json)\b/)) {
     return getToolByName("dotnet_sdks") || null;
   }
+  if (lower.match(/\b(windows.*feature|optional.*feature|hyper.*v.*enable|iis.*enable|sandbox)\b/)) {
+    return getToolByName("windows_features") || null;
+  }
+  if (lower.match(/\b(startup.*impact|boot.*impact|startup.*slow|login.*slow|startup.*item)\b/)) {
+    return getToolByName("startup_impact") || null;
+  }
+  if (lower.match(/\b(driver.*issue|driver.*problem|missing.*driver|outdated.*driver|device.*error)\b/)) {
+    return getToolByName("driver_issues") || null;
+  }
+  if (lower.match(/\b(search.*index|windows.*search|indexer|search.*slow|cortana.*search)\b/)) {
+    return getToolByName("windows_search") || null;
+  }
   if (lower.match(/\b(report|export|generate.*report|health.*report|markdown.*report|full.*scan)\b/)) {
     return getToolByName("system_report") || null;
   }

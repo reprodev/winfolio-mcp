@@ -63,6 +63,10 @@ import { sshKeys } from "./ssh-keys.js";
 import { wslDiskUsage } from "./wsl-disk-usage.js";
 import { localhostServers } from "./localhost-servers.js";
 import { dotnetSdks } from "./dotnet-sdks.js";
+import { windowsFeatures } from "./windows-features.js";
+import { startupImpact } from "./startup-impact.js";
+import { driverIssues } from "./driver-issues.js";
+import { windowsSearch } from "./windows-search.js";
 
 /**
  * Unified tool definition interface.
@@ -634,6 +638,49 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { groups: result.groups, totalDuplicates: result.totalDuplicates, wastedGB: result.wastedGB },
       };
+    },
+  },
+
+  // ===== MAINTENANCE =====
+
+  {
+    name: "windows_features",
+    description:
+      "List optional Windows features (Hyper-V, WSL, IIS, Sandbox, .NET Framework, etc.) with enabled/disabled status. Helps configure development environments.",
+    parameters: {},
+    handler: async () => {
+      const result = await windowsFeatures();
+      return { summary: result.summary, recommendations: result.recommendations, data: { features: result.features, enabledCount: result.enabledCount } };
+    },
+  },
+  {
+    name: "startup_impact",
+    description:
+      "List startup programs with estimated boot impact (High/Medium/Low) and enabled/disabled status. Identifies what's slowing your login.",
+    parameters: {},
+    handler: async () => {
+      const result = await startupImpact();
+      return { summary: result.summary, recommendations: result.recommendations, data: { items: result.items, highImpactCount: result.highImpactCount, totalEnabled: result.totalEnabled } };
+    },
+  },
+  {
+    name: "driver_issues",
+    description:
+      "Detect devices with missing, failed, or very outdated drivers. Reports PnP device problems and drivers older than 5 years.",
+    parameters: {},
+    handler: async () => {
+      const result = await driverIssues();
+      return { summary: result.summary, recommendations: result.recommendations, data: { issues: result.issues, totalDevices: result.totalDevices, problemCount: result.problemCount } };
+    },
+  },
+  {
+    name: "windows_search",
+    description:
+      "Check Windows Search indexer status: service state, items indexed, index size, and crawl status. Helps troubleshoot slow search.",
+    parameters: {},
+    handler: async () => {
+      const result = await windowsSearch();
+      return { summary: result.summary, recommendations: result.recommendations, data: { serviceRunning: result.serviceRunning, indexStatus: result.indexStatus, itemsIndexed: result.itemsIndexed, indexSizeMB: result.indexSizeMB } };
     },
   },
 
