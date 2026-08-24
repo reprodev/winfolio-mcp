@@ -40,6 +40,10 @@ import { flushDns } from "./flush-dns.js";
 import { emptyRecycleBin } from "./empty-recycle-bin.js";
 import { toggleDarkMode } from "./toggle-dark-mode.js";
 import { systemRestorePoints } from "./system-restore-points.js";
+import { memoryLeaks } from "./memory-leaks.js";
+import { crashDumps } from "./crash-dumps.js";
+import { pendingReboots } from "./pending-reboots.js";
+import { slowBootAnalysis } from "./slow-boot-analysis.js";
 
 /**
  * Unified tool definition interface.
@@ -475,6 +479,65 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { enabled: result.enabled, restorePoints: result.restorePoints, totalCount: result.totalCount },
+      };
+    },
+  },
+
+  // ===== PERFORMANCE & TROUBLESHOOTING =====
+
+  {
+    name: "memory_leaks",
+    description:
+      "Detect potential memory leaks: processes with growing private bytes, excessive handles, or abnormal virtual memory usage. Helps find apps that need restarting.",
+    parameters: {},
+    handler: async () => {
+      const result = await memoryLeaks();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { processes: result.processes.slice(0, 15), suspectedCount: result.suspectedCount, totalMemoryUsedGB: result.totalMemoryUsedGB },
+      };
+    },
+  },
+  {
+    name: "crash_dumps",
+    description:
+      "Scan for BSOD minidumps, full memory dumps, and application crash dumps. Reports crash frequency, faulting modules, and disk space used by dumps.",
+    parameters: {},
+    handler: async () => {
+      const result = await crashDumps();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { dumps: result.dumps, totalCount: result.totalCount, totalSizeMB: result.totalSizeMB, recentCrashes: result.recentCrashes },
+      };
+    },
+  },
+  {
+    name: "pending_reboots",
+    description:
+      "Check if Windows requires a reboot. Inspects Windows Update, Component Based Servicing, pending file renames, SCCM, computer rename, and domain join flags.",
+    parameters: {},
+    handler: async () => {
+      const result = await pendingReboots();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { rebootRequired: result.rebootRequired, flags: result.flags, flagCount: result.flagCount },
+      };
+    },
+  },
+  {
+    name: "slow_boot_analysis",
+    description:
+      "Analyze Windows boot performance: total boot time, boot phases, and individual slow items (apps, services, drivers) that delay startup.",
+    parameters: {},
+    handler: async () => {
+      const result = await slowBootAnalysis();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { totalBootSeconds: result.totalBootSeconds, phases: result.phases, slowItems: result.slowItems },
       };
     },
   },

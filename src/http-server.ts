@@ -343,6 +343,18 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(restore.*point|system.*restore|rollback|recovery.*point)\b/)) {
     return getToolByName("system_restore_points") || null;
   }
+  if (lower.match(/\b(memory.*leak|handle.*leak|growing.*memory|runaway.*memory)\b/)) {
+    return getToolByName("memory_leaks") || null;
+  }
+  if (lower.match(/\b(crash.*dump|bsod|blue.*screen|minidump|memory\.dmp)\b/)) {
+    return getToolByName("crash_dumps") || null;
+  }
+  if (lower.match(/\b(pending.*reboot|need.*restart|reboot.*required|restart.*pending)\b/)) {
+    return getToolByName("pending_reboots") || null;
+  }
+  if (lower.match(/\b(slow.*boot|boot.*slow|startup.*slow|boot.*time|boot.*analysis)\b/)) {
+    return getToolByName("slow_boot_analysis") || null;
+  }
   if (lower.match(/\b(user.*account|local.*user|admin.*account|password.*age|who.*admin)\b/)) {
     return getToolByName("user_accounts") || null;
   }
