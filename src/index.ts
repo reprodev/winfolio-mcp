@@ -6,6 +6,7 @@ import { z } from "zod";
 import { systemOverview } from "./tools/system-overview.js";
 import { topProcesses } from "./tools/top-processes.js";
 import { portCheck } from "./tools/port-check.js";
+import { servicesStatus } from "./tools/services-status.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -100,6 +101,33 @@ server.tool(
         "",
         "## Raw Data",
         JSON.stringify(result.ports.slice(0, 30), null, 2),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// Services Status tool
+server.tool(
+  "services_status",
+  "Check Windows services status. Shows critical services health by default, or filter by running/stopped/disabled",
+  {
+    filter: z.enum(["running", "stopped", "disabled"]).optional().describe("Filter services by state (omit for overview of critical services)"),
+  },
+  async (params) => {
+    try {
+      const result = await servicesStatus({ filter: params.filter });
+      const output = [
+        "## Services Status",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
       ].join("\n");
 
       return { content: [{ type: "text", text: output }] };
