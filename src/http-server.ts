@@ -334,6 +334,18 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(cert|certificate|ssl|expir.*cert|tls|ca|trust)\b/)) {
     return getToolByName("certificate_store") || null;
   }
+  if (lower.match(/\b(git.*repo|uncommit|unpush|dirty.*repo|stash|git.*status.*all)\b/)) {
+    return getToolByName("git_repos") || null;
+  }
+  if (lower.match(/\b(sdk|runtime|dev.*environment|what.*(installed|have).*lang|node.*version|python.*version|java.*version)\b/)) {
+    return getToolByName("dev_environments") || null;
+  }
+  if (lower.match(/\b(npm.*global|global.*package|npm.*list|npx)\b/)) {
+    return getToolByName("npm_global_packages") || null;
+  }
+  if (lower.match(/\b(vscode.*ext|vs.*code.*ext|extension|code.*plugin)\b/)) {
+    return getToolByName("vscode_extensions") || null;
+  }
   if (lower.match(/\b(report|export|generate.*report|health.*report|markdown.*report|full.*scan)\b/)) {
     return getToolByName("system_report") || null;
   }

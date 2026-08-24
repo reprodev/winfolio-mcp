@@ -29,6 +29,10 @@ import { audioDevices } from "./audio-devices.js";
 import { displayInfo } from "./display-info.js";
 import { environmentVariables } from "./environment-variables.js";
 import { certificateStore } from "./certificate-store.js";
+import { gitRepos } from "./git-repos.js";
+import { devEnvironments } from "./dev-environments.js";
+import { npmGlobalPackages } from "./npm-global-packages.js";
+import { vscodeExtensions } from "./vscode-extensions.js";
 
 /**
  * Unified tool definition interface.
@@ -450,6 +454,71 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { certs: result.certs.slice(0, 20), expiringCount: result.expiringCount, expiredCount: result.expiredCount, selfSignedCount: result.selfSignedCount },
+      };
+    },
+  },
+
+  // ===== DEVELOPER TOOLS =====
+
+  {
+    name: "git_repos",
+    description:
+      "Scan for local git repositories and report their status: uncommitted changes, unpushed commits, branches behind upstream, stale stashes. Scans common dev directories by default.",
+    parameters: {
+      scanPath: z.string().optional().describe("Custom directory to scan for git repos (default: ~/source, ~/repos, ~/projects, ~/dev)"),
+      maxDepth: z.number().optional().describe("Maximum directory depth to search (default: 3)"),
+    },
+    handler: async (params) => {
+      const result = await gitRepos({
+        scanPath: params.scanPath as string | undefined,
+        maxDepth: params.maxDepth as number | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { repos: result.repos.slice(0, 20), totalFound: result.totalFound, dirtyCount: result.dirtyCount, unpushedCount: result.unpushedCount },
+      };
+    },
+  },
+  {
+    name: "dev_environments",
+    description:
+      "Detect installed development SDKs and runtimes: Node.js, Python, .NET, Java, Go, Rust, Git, Docker, PowerShell. Reports versions and paths.",
+    parameters: {},
+    handler: async () => {
+      const result = await devEnvironments();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { sdks: result.sdks, installedCount: result.installedCount },
+      };
+    },
+  },
+  {
+    name: "npm_global_packages",
+    description:
+      "List globally installed npm packages with version info. Detects deprecated packages, outdated versions, and duplicate package managers.",
+    parameters: {},
+    handler: async () => {
+      const result = await npmGlobalPackages();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { packages: result.packages, totalCount: result.totalCount },
+      };
+    },
+  },
+  {
+    name: "vscode_extensions",
+    description:
+      "List installed VS Code extensions. Detects resource-heavy, deprecated, and conflicting extensions. Recommends cleanup for better performance.",
+    parameters: {},
+    handler: async () => {
+      const result = await vscodeExtensions();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { extensions: result.extensions.slice(0, 30), totalCount: result.totalCount },
       };
     },
   },
