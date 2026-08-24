@@ -39,6 +39,7 @@ import { defenderStatus } from "./defender-status.js";
 import { flushDns } from "./flush-dns.js";
 import { emptyRecycleBin } from "./empty-recycle-bin.js";
 import { toggleDarkMode } from "./toggle-dark-mode.js";
+import { systemRestorePoints } from "./system-restore-points.js";
 
 /**
  * Unified tool definition interface.
@@ -460,6 +461,20 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { certs: result.certs.slice(0, 20), expiringCount: result.expiringCount, expiredCount: result.expiredCount, selfSignedCount: result.selfSignedCount },
+      };
+    },
+  },
+  {
+    name: "system_restore_points",
+    description:
+      "List Windows System Restore points with creation date, type, and description. Detects if System Restore is disabled and recommends creating fresh restore points before changes.",
+    parameters: {},
+    handler: async () => {
+      const result = await systemRestorePoints();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { enabled: result.enabled, restorePoints: result.restorePoints, totalCount: result.totalCount },
       };
     },
   },

@@ -340,6 +340,9 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(share|smb|network.*share|file.*share|exposed|shared.*folder)\b/)) {
     return getToolByName("open_shares") || null;
   }
+  if (lower.match(/\b(restore.*point|system.*restore|rollback|recovery.*point)\b/)) {
+    return getToolByName("system_restore_points") || null;
+  }
   if (lower.match(/\b(user.*account|local.*user|admin.*account|password.*age|who.*admin)\b/)) {
     return getToolByName("user_accounts") || null;
   }
