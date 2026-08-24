@@ -319,6 +319,21 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(ollama|local.*model|llm.*model|what.*model|model.*list)\b/)) {
     return getToolByName("ollama_models") || null;
   }
+  if (lower.match(/\b(bluetooth|bt|paired|wireless.*mouse|wireless.*headphone|airpod)\b/)) {
+    return getToolByName("bluetooth_devices") || null;
+  }
+  if (lower.match(/\b(audio|sound|speaker|microphone|headphone|volume|playback|recording.*device)\b/)) {
+    return getToolByName("audio_devices") || null;
+  }
+  if (lower.match(/\b(display|monitor|screen|resolution|refresh.*rate|scaling|dpi|multi.*monitor)\b/)) {
+    return getToolByName("display_info") || null;
+  }
+  if (lower.match(/\b(env|environment.*var|path.*variable|path.*analys|duplicate.*path)\b/)) {
+    return getToolByName("environment_variables") || null;
+  }
+  if (lower.match(/\b(cert|certificate|ssl|expir.*cert|tls|ca|trust)\b/)) {
+    return getToolByName("certificate_store") || null;
+  }
   if (lower.match(/\b(report|export|generate.*report|health.*report|markdown.*report|full.*scan)\b/)) {
     return getToolByName("system_report") || null;
   }

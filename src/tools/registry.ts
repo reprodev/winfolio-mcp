@@ -24,6 +24,11 @@ import { performanceBaseline } from "./performance-baseline.js";
 import { ollamaModels } from "./ollama-models.js";
 import { toastNotify } from "./toast-notify.js";
 import { systemReport } from "./system-report.js";
+import { bluetoothDevices } from "./bluetooth-devices.js";
+import { audioDevices } from "./audio-devices.js";
+import { displayInfo } from "./display-info.js";
+import { environmentVariables } from "./environment-variables.js";
+import { certificateStore } from "./certificate-store.js";
 
 /**
  * Unified tool definition interface.
@@ -367,6 +372,84 @@ export const toolRegistry: ToolDefinition[] = [
           comparisons: result.comparisons,
           hasPreviousBaseline: result.previousSnapshot !== null,
         },
+      };
+    },
+  },
+  {
+    name: "bluetooth_devices",
+    description:
+      "Show paired Bluetooth devices with connection status, category, and battery levels. Detects low battery on wireless headphones, mice, and controllers.",
+    parameters: {},
+    handler: async () => {
+      const result = await bluetoothDevices();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { available: result.available, devices: result.devices, connectedCount: result.connectedCount },
+      };
+    },
+  },
+  {
+    name: "audio_devices",
+    description:
+      "List audio playback and recording devices with active/inactive status. Helps troubleshoot sound issues.",
+    parameters: {},
+    handler: async () => {
+      const result = await audioDevices();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { devices: result.devices, defaultPlayback: result.defaultPlayback, defaultRecording: result.defaultRecording },
+      };
+    },
+  },
+  {
+    name: "display_info",
+    description:
+      "Show connected monitors with resolution, refresh rate, scaling, size, and connection type. Detects mixed refresh rates and high scaling issues.",
+    parameters: {},
+    handler: async () => {
+      const result = await displayInfo();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { monitors: result.monitors, totalResolution: result.totalResolution },
+      };
+    },
+  },
+  {
+    name: "environment_variables",
+    description:
+      "Analyze PATH variable (duplicates, missing dirs, length) and show key environment variables. Can search by name or value.",
+    parameters: {
+      search: z.string().optional().describe("Search filter for env var name or value (omit to show common dev vars)"),
+    },
+    handler: async (params) => {
+      const result = await environmentVariables({ search: params.search as string | undefined });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { pathAnalysis: result.pathAnalysis, keyVars: result.keyVars },
+      };
+    },
+  },
+  {
+    name: "certificate_store",
+    description:
+      "Check Windows certificate store for expired or expiring SSL certificates, self-signed certs, and untrusted CAs.",
+    parameters: {
+      store: z.enum(["my", "root", "ca", "all"]).optional().describe("Certificate store to check (default: 'my' — personal certs)"),
+      expiringDays: z.number().optional().describe("Flag certs expiring within N days (default: 30)"),
+    },
+    handler: async (params) => {
+      const result = await certificateStore({
+        store: params.store as "my" | "root" | "ca" | "all" | undefined,
+        expiringDays: params.expiringDays as number | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { certs: result.certs.slice(0, 20), expiringCount: result.expiringCount, expiredCount: result.expiredCount, selfSignedCount: result.selfSignedCount },
       };
     },
   },
