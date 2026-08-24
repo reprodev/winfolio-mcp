@@ -8,6 +8,7 @@ import { topProcesses } from "./tools/top-processes.js";
 import { portCheck } from "./tools/port-check.js";
 import { servicesStatus } from "./tools/services-status.js";
 import { eventLogErrors } from "./tools/event-log-errors.js";
+import { diskUsage } from "./tools/disk-usage.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -152,6 +153,31 @@ server.tool(
       const result = await eventLogErrors({ hours: params.hours, logName: params.logName });
       const output = [
         "## Event Log Errors",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// Disk Usage tool
+server.tool(
+  "disk_usage",
+  "Analyze disk space usage across all drives with warnings for low space and cleanup suggestions",
+  {},
+  async () => {
+    try {
+      const result = await diskUsage();
+      const output = [
+        "## Disk Usage",
         "",
         result.summary,
         "",
