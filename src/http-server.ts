@@ -1,0 +1,285 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { serve } from "@hono/node-server";
+import {
+  toolRegistry,
+  getToolByName,
+  getToolsAsOpenAIFormat,
+  formatToolResponse,
+} from "./tools/registry.js";
+
+interface ChatMessage {
+  role: string;
+  content: string | null;
+  tool_calls?: ToolCall[];
+  tool_call_id?: string;
+}
+
+interface ToolCall {
+  id: string;
+  type: "function";
+  function: {
+    name: string;
+    arguments: string;
+  };
+}
+
+/**
+ * Start the OpenAI-compatible HTTP server for local LLMs.
+ */
+export function startHttpServer(port: number = 7890): void {
+  const app = new Hono();
+
+  // Enable CORS for local web UIs (Open WebUI, etc.)
+  app.use("*", cors());
+
+  // Health check
+  app.get("/", (c) => {
+    return c.json({
+      name: "winpulse-mcp",
+      version: "0.1.0",
+      description: "Windows System Health MCP Server — OpenAI-compatible HTTP mode",
+      endpoints: {
+        "GET /v1/tools": "List available tools in OpenAI function-calling format",
+        "POST /v1/tools/:name": "Directly invoke a tool by name",
+        "POST /v1/chat/completions": "OpenAI-compatible chat completions with tool execution",
+      },
+      tools: toolRegistry.map((t) => t.name),
+    });
+  });
+
+  // List tools in OpenAI function-calling format
+  app.get("/v1/tools", (c) => {
+    return c.json({
+      tools: getToolsAsOpenAIFormat(),
+      count: toolRegistry.length,
+    });
+  });
+
+  // Directly invoke a tool by name (simple REST endpoint)
+  app.post("/v1/tools/:name", async (c) => {
+    const name = c.req.param("name");
+    const tool = getToolByName(name);
+
+    if (!tool) {
+      return c.json(
+        { error: `Tool '${name}' not found. Available: ${toolRegistry.map((t) => t.name).join(", ")}` },
+        404
+      );
+    }
+
+    let params: Record<string, unknown> = {};
+    try {
+      const body = await c.req.json();
+      params = body || {};
+    } catch {
+      // No body or invalid JSON — use empty params
+    }
+
+    try {
+      const response = await tool.handler(params);
+      return c.json({
+        tool: name,
+        result: {
+          summary: response.summary,
+          recommendations: response.recommendations,
+          data: response.data,
+        },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return c.json({ error: message }, 500);
+    }
+  });
+
+  // OpenAI-compatible chat completions endpoint
+  app.post("/v1/chat/completions", async (c) => {
+    const body = await c.req.json();
+    const messages: ChatMessage[] = body.messages || [];
+    const requestId = `chatcmpl-${Date.now()}`;
+
+    // Check if the last message contains tool_calls that need execution
+    const lastMessage = messages[messages.length - 1];
+
+    if (lastMessage?.tool_calls && lastMessage.tool_calls.length > 0) {
+      // Execute tool calls and return results
+      const toolResults: ChatMessage[] = [];
+
+      for (const toolCall of lastMessage.tool_calls) {
+        const tool = getToolByName(toolCall.function.name);
+
+        if (!tool) {
+          toolResults.push({
+            role: "tool",
+            tool_call_id: toolCall.id,
+            content: JSON.stringify({ error: `Tool '${toolCall.function.name}' not found` }),
+          });
+          continue;
+        }
+
+        let params: Record<string, unknown> = {};
+        try {
+          params = JSON.parse(toolCall.function.arguments || "{}");
+        } catch {
+          // Invalid JSON args
+        }
+
+        try {
+          const response = await tool.handler(params);
+          const formatted = formatToolResponse(toolCall.function.name, response);
+          toolResults.push({
+            role: "tool",
+            tool_call_id: toolCall.id,
+            content: formatted,
+          });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          toolResults.push({
+            role: "tool",
+            tool_call_id: toolCall.id,
+            content: JSON.stringify({ error: message }),
+          });
+        }
+      }
+
+      // Return tool results in OpenAI format
+      return c.json({
+        id: requestId,
+        object: "chat.completion",
+        created: Math.floor(Date.now() / 1000),
+        model: "winpulse-mcp",
+        choices: [
+          {
+            index: 0,
+            message: {
+              role: "assistant",
+              content: toolResults.map((r) => r.content).join("\n\n---\n\n"),
+            },
+            finish_reason: "stop",
+          },
+        ],
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+      });
+    }
+
+    // If no tool_calls, return available tools so the LLM knows what to call
+    // This acts as a "tools available" response
+    const userMessage = messages.find((m) => m.role === "user");
+    const userContent = userMessage?.content || "";
+
+    // Auto-detect which tool to suggest based on user message
+    const suggestedTool = detectToolFromMessage(userContent);
+
+    if (suggestedTool) {
+      // Execute the suggested tool directly and return the result
+      try {
+        const response = await suggestedTool.handler({});
+        const formatted = formatToolResponse(suggestedTool.name, response);
+
+        return c.json({
+          id: requestId,
+          object: "chat.completion",
+          created: Math.floor(Date.now() / 1000),
+          model: "winpulse-mcp",
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: formatted,
+              },
+              finish_reason: "stop",
+            },
+          ],
+          usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return c.json({
+          id: requestId,
+          object: "chat.completion",
+          created: Math.floor(Date.now() / 1000),
+          model: "winpulse-mcp",
+          choices: [
+            {
+              index: 0,
+              message: { role: "assistant", content: `Error: ${message}` },
+              finish_reason: "stop",
+            },
+          ],
+          usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+        });
+      }
+    }
+
+    // No tool detected — return help message with available tools
+    return c.json({
+      id: requestId,
+      object: "chat.completion",
+      created: Math.floor(Date.now() / 1000),
+      model: "winpulse-mcp",
+      choices: [
+        {
+          index: 0,
+          message: {
+            role: "assistant",
+            content: [
+              "I'm WinPulse — a Windows system health assistant. I can help with:",
+              "",
+              ...toolRegistry.map((t) => `- **${t.name}**: ${t.description}`),
+              "",
+              "Ask me something like 'How is my system doing?' or 'What's using all my RAM?'",
+            ].join("\n"),
+          },
+          finish_reason: "stop",
+        },
+      ],
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+    });
+  });
+
+  // Start server
+  console.error(`[winpulse-mcp] HTTP server starting on http://localhost:${port}`);
+  console.error(`[winpulse-mcp] Endpoints:`);
+  console.error(`  GET  http://localhost:${port}/           — Server info`);
+  console.error(`  GET  http://localhost:${port}/v1/tools   — List tools (OpenAI format)`);
+  console.error(`  POST http://localhost:${port}/v1/tools/:name — Invoke a tool directly`);
+  console.error(`  POST http://localhost:${port}/v1/chat/completions — Chat completions`);
+  console.error(``);
+
+  serve({ fetch: app.fetch, port });
+
+  console.error(`[winpulse-mcp] Server running. Press Ctrl+C to stop.`);
+}
+
+/**
+ * Simple keyword detection to auto-route user messages to the right tool.
+ * Used when LLMs don't support function calling directly.
+ */
+function detectToolFromMessage(message: string): (typeof toolRegistry)[0] | null {
+  const lower = message.toLowerCase();
+
+  if (lower.match(/\b(overview|health|status|how.*(system|computer|pc|machine))\b/)) {
+    return getToolByName("system_overview") || null;
+  }
+  if (lower.match(/\b(process|ram|memory|cpu|slow|consuming|hog|using.*resource)\b/)) {
+    return getToolByName("top_processes") || null;
+  }
+  if (lower.match(/\b(port|listening|conflict|3000|8080|5173|server.*start)\b/)) {
+    return getToolByName("port_check") || null;
+  }
+  if (lower.match(/\b(service|running|stopped|windows.*service|defender|firewall)\b/)) {
+    return getToolByName("services_status") || null;
+  }
+  if (lower.match(/\b(error|event.*log|crash|warning|blue.*screen|bsod)\b/)) {
+    return getToolByName("event_log_errors") || null;
+  }
+  if (lower.match(/\b(disk|space|storage|drive|full|cleanup|free.*space)\b/)) {
+    return getToolByName("disk_usage") || null;
+  }
+  if (lower.match(/\b(startup|boot|login|start.*program|slow.*boot)\b/)) {
+    return getToolByName("startup_programs") || null;
+  }
+
+  return null;
+}
