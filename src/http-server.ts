@@ -364,6 +364,18 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(temperature|thermal|overheat|cpu.*temp|hot|cooling|fan)\b/)) {
     return getToolByName("thermal_status") || null;
   }
+  if (lower.match(/\b(license|activation|activated|product.*key|genuine|edition)\b/)) {
+    return getToolByName("windows_license") || null;
+  }
+  if (lower.match(/\b(page.*file|virtual.*memory|commit.*charge|swap|page.*fault)\b/)) {
+    return getToolByName("virtual_memory") || null;
+  }
+  if (lower.match(/\b(time.*sync|ntp|clock.*skew|w32time|time.*drift|wrong.*time)\b/)) {
+    return getToolByName("time_sync") || null;
+  }
+  if (lower.match(/\b(system.*error|critical.*error|recent.*error|error.*log.*categor)\b/)) {
+    return getToolByName("system_errors") || null;
+  }
   if (lower.match(/\b(ram.*detail|dimm|memory.*slot|memory.*speed|ddr|upgrade.*ram|how.*much.*ram)\b/)) {
     return getToolByName("ram_details") || null;
   }

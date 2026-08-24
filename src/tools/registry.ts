@@ -55,6 +55,10 @@ import { biosInfo } from "./bios-info.js";
 import { clipboardHistory } from "./clipboard-history.js";
 import { recentFiles } from "./recent-files.js";
 import { powerPlan } from "./power-plan.js";
+import { windowsLicense } from "./windows-license.js";
+import { virtualMemory } from "./virtual-memory.js";
+import { timeSync } from "./time-sync.js";
+import { systemErrors } from "./system-errors.js";
 
 /**
  * Unified tool definition interface.
@@ -491,6 +495,51 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { enabled: result.enabled, restorePoints: result.restorePoints, totalCount: result.totalCount },
       };
+    },
+  },
+
+  // ===== SYSTEM & OS =====
+
+  {
+    name: "windows_license",
+    description:
+      "Check Windows activation status, edition, version, build number, and license type (OEM, Retail, Volume, Digital).",
+    parameters: {},
+    handler: async () => {
+      const result = await windowsLicense();
+      return { summary: result.summary, recommendations: result.recommendations, data: { edition: result.edition, version: result.version, build: result.build, activationStatus: result.activationStatus, isActivated: result.isActivated, licenseType: result.licenseType } };
+    },
+  },
+  {
+    name: "virtual_memory",
+    description:
+      "Analyze virtual memory: page file configuration, commit charge vs physical RAM, swap usage. Detects when the system is running out of virtual memory.",
+    parameters: {},
+    handler: async () => {
+      const result = await virtualMemory();
+      return { summary: result.summary, recommendations: result.recommendations, data: { physicalTotalGB: result.physicalTotalGB, physicalUsedGB: result.physicalUsedGB, commitTotalGB: result.commitTotalGB, commitUsedGB: result.commitUsedGB, pageFiles: result.pageFiles, isAutoManaged: result.isAutoManaged } };
+    },
+  },
+  {
+    name: "time_sync",
+    description:
+      "Check Windows time synchronization: NTP server, last sync time, clock skew, and W32Time service status. Clock drift causes auth and SSL errors.",
+    parameters: {},
+    handler: async () => {
+      const result = await timeSync();
+      return { summary: result.summary, recommendations: result.recommendations, data: { currentTime: result.currentTime, timeZone: result.timeZone, ntpServer: result.ntpServer, lastSync: result.lastSync, clockSkewMs: result.clockSkewMs, serviceRunning: result.serviceRunning } };
+    },
+  },
+  {
+    name: "system_errors",
+    description:
+      "Get recent critical and error events from System and Application logs, categorized by type (disk, driver, network, security, app crash, service failure).",
+    parameters: {
+      hours: z.number().optional().describe("Hours of history to search (default: 24)"),
+    },
+    handler: async (params) => {
+      const result = await systemErrors({ hours: params.hours as number | undefined });
+      return { summary: result.summary, recommendations: result.recommendations, data: { errors: result.errors.slice(0, 20), totalCount: result.totalCount, byCategory: result.byCategory } };
     },
   },
 
