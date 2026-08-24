@@ -370,6 +370,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(bios|uefi|secure.*boot|tpm|firmware|legacy.*boot)\b/)) {
     return getToolByName("bios_info") || null;
   }
+  if (lower.match(/\b(clipboard|copied|paste.*history|clip.*history|win.*v)\b/)) {
+    return getToolByName("clipboard_history") || null;
+  }
+  if (lower.match(/\b(recent.*file|recently.*open|last.*open|quick.*access|recent.*doc)\b/)) {
+    return getToolByName("recent_files") || null;
+  }
+  if (lower.match(/\b(power.*plan|power.*saver|high.*performance|throttl|balanced.*plan|battery.*mode)\b/)) {
+    return getToolByName("power_plan") || null;
+  }
   if (lower.match(/\b(crash.*dump|bsod|blue.*screen|minidump|memory\.dmp)\b/)) {
     return getToolByName("crash_dumps") || null;
   }

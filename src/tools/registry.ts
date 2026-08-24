@@ -52,6 +52,9 @@ import { activeConnections } from "./active-connections.js";
 import { thermalStatus } from "./thermal-status.js";
 import { ramDetails } from "./ram-details.js";
 import { biosInfo } from "./bios-info.js";
+import { clipboardHistory } from "./clipboard-history.js";
+import { recentFiles } from "./recent-files.js";
+import { powerPlan } from "./power-plan.js";
 
 /**
  * Unified tool definition interface.
@@ -795,6 +798,57 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { extensions: result.extensions.slice(0, 30), totalCount: result.totalCount },
+      };
+    },
+  },
+
+  // ===== WORKFLOW & PRODUCTIVITY =====
+
+  {
+    name: "clipboard_history",
+    description:
+      "Show current clipboard content and recent clipboard history entries (if enabled). Reports clipboard history enabled/disabled status.",
+    parameters: {},
+    handler: async () => {
+      const result = await clipboardHistory();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { enabled: result.enabled, currentContent: result.currentContent, entries: result.entries },
+      };
+    },
+  },
+  {
+    name: "recent_files",
+    description:
+      "Show recently accessed files from Windows Quick Access / Recent Items. Can filter by extension. Useful for finding files you worked on recently.",
+    parameters: {
+      count: z.number().optional().describe("Number of recent files to show (default: 20)"),
+      extension: z.string().optional().describe("Filter by file extension (e.g. '.pdf', '.docx')"),
+    },
+    handler: async (params) => {
+      const result = await recentFiles({
+        count: params.count as number | undefined,
+        extension: params.extension as string | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { files: result.files, totalCount: result.totalCount },
+      };
+    },
+  },
+  {
+    name: "power_plan",
+    description:
+      "Show active Windows power plan and detect CPU throttling. Identifies if performance is being limited by Power Saver mode or max processor state settings.",
+    parameters: {},
+    handler: async () => {
+      const result = await powerPlan();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { activePlan: result.activePlan, plans: result.plans, isThrottled: result.isThrottled, batteryMode: result.batteryMode },
       };
     },
   },
