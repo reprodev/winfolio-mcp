@@ -337,6 +337,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(git.*repo|uncommit|unpush|dirty.*repo|stash|git.*status.*all)\b/)) {
     return getToolByName("git_repos") || null;
   }
+  if (lower.match(/\b(share|smb|network.*share|file.*share|exposed|shared.*folder)\b/)) {
+    return getToolByName("open_shares") || null;
+  }
+  if (lower.match(/\b(user.*account|local.*user|admin.*account|password.*age|who.*admin)\b/)) {
+    return getToolByName("user_accounts") || null;
+  }
+  if (lower.match(/\b(defender|antivirus|malware|virus|threat|real.?time.*protect|definition)\b/)) {
+    return getToolByName("defender_status") || null;
+  }
   if (lower.match(/\b(sdk|runtime|dev.*environment|what.*(installed|have).*lang|node.*version|python.*version|java.*version)\b/)) {
     return getToolByName("dev_environments") || null;
   }

@@ -33,6 +33,9 @@ import { gitRepos } from "./git-repos.js";
 import { devEnvironments } from "./dev-environments.js";
 import { npmGlobalPackages } from "./npm-global-packages.js";
 import { vscodeExtensions } from "./vscode-extensions.js";
+import { openShares } from "./open-shares.js";
+import { userAccounts } from "./user-accounts.js";
+import { defenderStatus } from "./defender-status.js";
 
 /**
  * Unified tool definition interface.
@@ -454,6 +457,51 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { certs: result.certs.slice(0, 20), expiringCount: result.expiringCount, expiredCount: result.expiredCount, selfSignedCount: result.selfSignedCount },
+      };
+    },
+  },
+
+  // ===== SECURITY =====
+
+  {
+    name: "open_shares",
+    description:
+      "List SMB network shares on this machine with permissions and connected users. Detects shares with overly permissive access (Everyone).",
+    parameters: {},
+    handler: async () => {
+      const result = await openShares();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { shares: result.shares, totalCount: result.totalCount, nonDefaultCount: result.nonDefaultCount },
+      };
+    },
+  },
+  {
+    name: "user_accounts",
+    description:
+      "List local user accounts with admin status, last logon, password age, and expiration policy. Detects excessive admin privileges and stale accounts.",
+    parameters: {},
+    handler: async () => {
+      const result = await userAccounts();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { accounts: result.accounts, adminCount: result.adminCount, disabledCount: result.disabledCount },
+      };
+    },
+  },
+  {
+    name: "defender_status",
+    description:
+      "Check Windows Defender antivirus status: real-time protection, definition age, engine version, last scan, and recent threat detections.",
+    parameters: {},
+    handler: async () => {
+      const result = await defenderStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { active: result.active, defender: result.defender, recentThreats: result.recentThreats },
       };
     },
   },
