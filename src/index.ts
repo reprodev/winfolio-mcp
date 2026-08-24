@@ -1,5 +1,14 @@
 #!/usr/bin/env node
 
+import { platform } from "node:os";
+
+// Platform check — WinPulse only works on Windows
+if (platform() !== "win32") {
+  console.error("[winpulse-mcp] Error: This server requires Windows (detected: " + platform() + ")");
+  console.error("[winpulse-mcp] WinPulse uses PowerShell and Windows-specific APIs for system diagnostics.");
+  process.exit(1);
+}
+
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { toolRegistry, formatToolResponse } from "./tools/registry.js";
