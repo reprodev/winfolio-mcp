@@ -424,6 +424,12 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(privacy|telemetry|advertis.*id|location.*track|data.*collect)\b/)) {
     return getToolByName("privacy_settings") || null;
   }
+  if (lower.match(/\b(powershell.*profile|ps.*profile|\$profile|profile.*load|slow.*powershell)\b/)) {
+    return getToolByName("powershell_profile") || null;
+  }
+  if (lower.match(/\b(startup.*service|auto.*start.*service|boot.*service|service.*boot|failed.*service.*start)\b/)) {
+    return getToolByName("startup_services") || null;
+  }
   if (lower.match(/\b(sdk|runtime|dev.*environment|what.*(installed|have).*lang|node.*version|python.*version|java.*version)\b/)) {
     return getToolByName("dev_environments") || null;
   }

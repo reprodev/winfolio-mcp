@@ -73,6 +73,8 @@ import { networkSpeed } from "./network-speed.js";
 import { bitlockerStatus } from "./bitlocker-status.js";
 import { exploitProtection } from "./exploit-protection.js";
 import { privacySettings } from "./privacy-settings.js";
+import { powershellProfile } from "./powershell-profile.js";
+import { startupServices } from "./startup-services.js";
 
 /**
  * Unified tool definition interface.
@@ -1091,6 +1093,29 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { filePath: result.filePath, toolsRun: result.toolsRun, toolsFailed: result.toolsFailed },
       };
+    },
+  },
+
+  // ===== AUTOMATION & SCRIPTING =====
+
+  {
+    name: "powershell_profile",
+    description:
+      "Analyze PowerShell profile files: load time impact, imported modules, line count, custom aliases. Identifies slow-loading profiles.",
+    parameters: {},
+    handler: async () => {
+      const result = await powershellProfile();
+      return { summary: result.summary, recommendations: result.recommendations, data: { profiles: result.profiles, totalLoadTimeMs: result.totalLoadTimeMs } };
+    },
+  },
+  {
+    name: "startup_services",
+    description:
+      "List Windows services set to auto-start with boot impact grouping. Detects failed auto-start services and identifies optional services that can be disabled.",
+    parameters: {},
+    handler: async () => {
+      const result = await startupServices();
+      return { summary: result.summary, recommendations: result.recommendations, data: { services: result.services.slice(0, 30), autoCount: result.autoCount, delayedCount: result.delayedCount, failedCount: result.failedCount } };
     },
   },
 
