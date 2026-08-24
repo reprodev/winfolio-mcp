@@ -7,6 +7,7 @@ import { systemOverview } from "./tools/system-overview.js";
 import { topProcesses } from "./tools/top-processes.js";
 import { portCheck } from "./tools/port-check.js";
 import { servicesStatus } from "./tools/services-status.js";
+import { eventLogErrors } from "./tools/event-log-errors.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -123,6 +124,34 @@ server.tool(
       const result = await servicesStatus({ filter: params.filter });
       const output = [
         "## Services Status",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// Event Log Errors tool
+server.tool(
+  "event_log_errors",
+  "Check Windows Event Viewer for recent errors and warnings with plain-English explanations and fix suggestions",
+  {
+    hours: z.number().optional().describe("How many hours back to search (default: 24)"),
+    logName: z.string().optional().describe("Log name(s) to search, comma-separated (default: 'System,Application')"),
+  },
+  async (params) => {
+    try {
+      const result = await eventLogErrors({ hours: params.hours, logName: params.logName });
+      const output = [
+        "## Event Log Errors",
         "",
         result.summary,
         "",

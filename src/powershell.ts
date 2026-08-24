@@ -54,7 +54,11 @@ export function runPowerShell(
   ];
 
   if (parseJson) {
-    scriptLines.push(`${trimmedCommand} | ConvertTo-Json -Depth 5 -Compress`);
+    // Use a scriptblock to capture any output from multi-line/multi-statement commands
+    scriptLines.push(`$__winpulse_output = & {`);
+    scriptLines.push(trimmedCommand);
+    scriptLines.push(`}`);
+    scriptLines.push(`$__winpulse_output | ConvertTo-Json -Depth 5 -Compress`);
   } else {
     scriptLines.push(trimmedCommand);
   }
