@@ -67,6 +67,9 @@ import { windowsFeatures } from "./windows-features.js";
 import { startupImpact } from "./startup-impact.js";
 import { driverIssues } from "./driver-issues.js";
 import { windowsSearch } from "./windows-search.js";
+import { vpnStatus } from "./vpn-status.js";
+import { proxySettings } from "./proxy-settings.js";
+import { networkSpeed } from "./network-speed.js";
 
 /**
  * Unified tool definition interface.
@@ -730,6 +733,36 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { connections: result.connections.slice(0, 30), totalCount: result.totalCount, byProcess: result.byProcess },
       };
+    },
+  },
+  {
+    name: "vpn_status",
+    description:
+      "Check VPN connection status: Windows built-in VPNs, third-party VPN adapters (OpenVPN, WireGuard, Cisco, etc.), and RAS connections.",
+    parameters: {},
+    handler: async () => {
+      const result = await vpnStatus();
+      return { summary: result.summary, recommendations: result.recommendations, data: { connections: result.connections, connectedCount: result.connectedCount } };
+    },
+  },
+  {
+    name: "proxy_settings",
+    description:
+      "Show system proxy configuration: Internet Options proxy, WPAD auto-detect, PAC file, and HTTP_PROXY/HTTPS_PROXY environment variables.",
+    parameters: {},
+    handler: async () => {
+      const result = await proxySettings();
+      return { summary: result.summary, recommendations: result.recommendations, data: { systemProxy: result.systemProxy, envProxy: result.envProxy } };
+    },
+  },
+  {
+    name: "network_speed",
+    description:
+      "Show network adapter link speeds, total bytes transferred, and detect slow connections. Helps identify bottlenecks (bad cables, slow WiFi).",
+    parameters: {},
+    handler: async () => {
+      const result = await networkSpeed();
+      return { summary: result.summary, recommendations: result.recommendations, data: { adapters: result.adapters, maxLinkSpeed: result.maxLinkSpeed } };
     },
   },
 

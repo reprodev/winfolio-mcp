@@ -361,6 +361,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(active.*connect|netstat|established|tcp.*connect|who.*connect)\b/)) {
     return getToolByName("active_connections") || null;
   }
+  if (lower.match(/\b(vpn|virtual.*private|tunnel|wireguard|openvpn|cisco.*anyconnect)\b/)) {
+    return getToolByName("vpn_status") || null;
+  }
+  if (lower.match(/\b(proxy|wpad|pac.*file|http_proxy|system.*proxy)\b/)) {
+    return getToolByName("proxy_settings") || null;
+  }
+  if (lower.match(/\b(network.*speed|link.*speed|bandwidth|throughput|slow.*network|adapter.*speed)\b/)) {
+    return getToolByName("network_speed") || null;
+  }
   if (lower.match(/\b(temperature|thermal|overheat|cpu.*temp|hot|cooling|fan)\b/)) {
     return getToolByName("thermal_status") || null;
   }
