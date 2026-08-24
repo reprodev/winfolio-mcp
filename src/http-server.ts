@@ -361,6 +361,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(active.*connect|netstat|established|tcp.*connect|who.*connect)\b/)) {
     return getToolByName("active_connections") || null;
   }
+  if (lower.match(/\b(temperature|thermal|overheat|cpu.*temp|hot|cooling|fan)\b/)) {
+    return getToolByName("thermal_status") || null;
+  }
+  if (lower.match(/\b(ram.*detail|dimm|memory.*slot|memory.*speed|ddr|upgrade.*ram|how.*much.*ram)\b/)) {
+    return getToolByName("ram_details") || null;
+  }
+  if (lower.match(/\b(bios|uefi|secure.*boot|tpm|firmware|legacy.*boot)\b/)) {
+    return getToolByName("bios_info") || null;
+  }
   if (lower.match(/\b(crash.*dump|bsod|blue.*screen|minidump|memory\.dmp)\b/)) {
     return getToolByName("crash_dumps") || null;
   }

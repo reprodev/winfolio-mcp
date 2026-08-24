@@ -49,6 +49,9 @@ import { duplicateFiles } from "./duplicate-files.js";
 import { wifiNetworks } from "./wifi-networks.js";
 import { hostsFile } from "./hosts-file.js";
 import { activeConnections } from "./active-connections.js";
+import { thermalStatus } from "./thermal-status.js";
+import { ramDetails } from "./ram-details.js";
+import { biosInfo } from "./bios-info.js";
 
 /**
  * Unified tool definition interface.
@@ -484,6 +487,51 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { enabled: result.enabled, restorePoints: result.restorePoints, totalCount: result.totalCount },
+      };
+    },
+  },
+
+  // ===== HARDWARE =====
+
+  {
+    name: "thermal_status",
+    description:
+      "Read CPU/system temperatures from WMI thermal sensors. Detects overheating, throttling risk, and cooling issues. May require admin privileges.",
+    parameters: {},
+    handler: async () => {
+      const result = await thermalStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { readings: result.readings, available: result.available },
+      };
+    },
+  },
+  {
+    name: "ram_details",
+    description:
+      "Show RAM module details: capacity, speed, type (DDR4/DDR5), slots used vs available, manufacturer, and upgrade potential.",
+    parameters: {},
+    handler: async () => {
+      const result = await ramDetails();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { modules: result.modules, totalGB: result.totalGB, usedSlots: result.usedSlots, totalSlots: result.totalSlots, maxCapacityGB: result.maxCapacityGB, upgradeable: result.upgradeable },
+      };
+    },
+  },
+  {
+    name: "bios_info",
+    description:
+      "Show BIOS/UEFI firmware details: version, age, Secure Boot status, UEFI vs Legacy mode, and TPM version/readiness.",
+    parameters: {},
+    handler: async () => {
+      const result = await biosInfo();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: result.bios,
       };
     },
   },
