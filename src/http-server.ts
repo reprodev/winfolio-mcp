@@ -310,6 +310,12 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(firewall|blocked|inbound|outbound|security.*rule|network.*protect)\b/)) {
     return getToolByName("firewall_status") || null;
   }
+  if (lower.match(/\b(uptime|reboot|restart.*history|crash|unexpected.*shutdown|stability|how.*long.*running)\b/)) {
+    return getToolByName("uptime_history") || null;
+  }
+  if (lower.match(/\b(baseline|performance.*compare|snapshot|degradat|benchmark|monitor)\b/)) {
+    return getToolByName("performance_baseline") || null;
+  }
 
   // Action tools (only match if actions are enabled)
   if (lower.match(/\b(kill|terminate|end|stop).*(process|task|pid)\b/)) {

@@ -19,6 +19,8 @@ import { windowsUpdates } from "./windows-updates.js";
 import { batteryStatus } from "./battery-status.js";
 import { scheduledTasks } from "./scheduled-tasks.js";
 import { firewallStatus } from "./firewall-status.js";
+import { uptimeHistory } from "./uptime-history.js";
+import { performanceBaseline } from "./performance-baseline.js";
 
 /**
  * Unified tool definition interface.
@@ -320,6 +322,48 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { profiles: result.profiles, allEnabled: result.allEnabled, rulesCount: result.rulesCount },
+      };
+    },
+  },
+  {
+    name: "uptime_history",
+    description:
+      "Show system uptime, boot/shutdown history, unexpected shutdowns, and a stability score. Helps detect crashes, power issues, and excessive uptime.",
+    parameters: {
+      days: z.number().optional().describe("How many days of history to analyze (default: 30)"),
+    },
+    handler: async (params) => {
+      const result = await uptimeHistory({ days: params.days as number | undefined });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: {
+          currentUptimeDays: result.currentUptimeDays,
+          unexpectedShutdowns: result.unexpectedShutdowns,
+          totalBoots: result.totalBoots,
+          stabilityScore: result.stabilityScore,
+          bootEvents: result.bootEvents.slice(0, 20),
+        },
+      };
+    },
+  },
+  {
+    name: "performance_baseline",
+    description:
+      "Capture a performance snapshot (CPU, RAM, disk, processes) and compare against the previous baseline. Useful for detecting degradation over time. Saves snapshots to ~/.winpulse/baseline.json.",
+    parameters: {
+      save: z.boolean().optional().describe("Whether to save this snapshot as the new baseline (default: true)"),
+    },
+    handler: async (params) => {
+      const result = await performanceBaseline({ save: params.save as boolean | undefined });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: {
+          snapshot: result.snapshot,
+          comparisons: result.comparisons,
+          hasPreviousBaseline: result.previousSnapshot !== null,
+        },
       };
     },
   },
