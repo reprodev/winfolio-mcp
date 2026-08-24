@@ -11,13 +11,20 @@ if (platform() !== "win32") {
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { toolRegistry, formatToolResponse } from "./tools/registry.js";
+import { toolRegistry, formatToolResponse, getActiveTools, enableActions } from "./tools/registry.js";
 import { startHttpServer } from "./http-server.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
+const allowActions = args.includes("--allow-actions");
 const portArg = args.find((a) => a.startsWith("--port="));
 const port = portArg ? parseInt(portArg.split("=")[1], 10) : 7890;
+
+// Enable action tools if flag is present
+if (allowActions) {
+  enableActions();
+  console.error("[winpulse-mcp] Action tools ENABLED (--allow-actions). Write operations are available.");
+}
 
 if (serveMode) {
   // HTTP server mode for local LLMs (Ollama, LM Studio, Open WebUI, etc.)
@@ -29,8 +36,8 @@ if (serveMode) {
     version: "0.1.0",
   });
 
-  // Register all tools from the unified registry
-  for (const tool of toolRegistry) {
+  // Register all active tools from the unified registry
+  for (const tool of getActiveTools()) {
     server.tool(
       tool.name,
       tool.description,

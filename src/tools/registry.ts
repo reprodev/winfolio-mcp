@@ -6,6 +6,10 @@ import { servicesStatus } from "./services-status.js";
 import { eventLogErrors } from "./event-log-errors.js";
 import { diskUsage } from "./disk-usage.js";
 import { startupPrograms } from "./startup-programs.js";
+import { killProcess } from "./kill-process.js";
+import { restartService } from "./restart-service.js";
+import { freePort } from "./free-port.js";
+import { clearTempFiles } from "./clear-temp-files.js";
 
 /**
  * Unified tool definition interface.
@@ -16,6 +20,8 @@ export interface ToolDefinition {
   description: string;
   parameters: Record<string, z.ZodTypeAny>;
   handler: (params: Record<string, unknown>) => Promise<ToolResponse>;
+  /** Tool category: "diagnostic" (default, read-only) or "action" (write operations, requires --allow-actions) */
+  category?: "diagnostic" | "action";
 }
 
 export interface ToolResponse {
@@ -167,20 +173,139 @@ export const toolRegistry: ToolDefinition[] = [
       };
     },
   },
+
+  // ===== ACTION TOOLS (require --allow-actions) =====
+
+  {
+    name: "kill_process",
+    description:
+      "Kill a running process by PID or name. WARNING: This is a write action — the process will be terminated immediately. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      pid: z.number().optional().describe("Process ID to kill (preferred — unambiguous)"),
+      name: z.string().optional().describe("Process name to kill (e.g. 'chrome', 'node'). If multiple match, only the first is killed."),
+      force: z.boolean().optional().describe("Force kill (like taskkill /F). Use if normal kill fails. Default: false"),
+    },
+    handler: async (params) => {
+      const result = await killProcess({
+        pid: params.pid as number | undefined,
+        name: params.name as string | undefined,
+        force: params.force as boolean | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { killed: result.killed, processName: result.processName, pid: result.pid, memoryFreedMB: result.memoryFreedMB },
+      };
+    },
+  },
+  {
+    name: "restart_service",
+    description:
+      "Restart, start, or stop a Windows service by name. WARNING: This is a write action — the service state will change. May require Administrator privileges. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      name: z.string().describe("Service name or display name (e.g. 'wuauserv', 'Windows Update', 'Spooler')"),
+      action: z.enum(["restart", "start", "stop"]).optional().describe("Action to perform (default: 'restart')"),
+    },
+    handler: async (params) => {
+      const result = await restartService({
+        name: params.name as string,
+        action: params.action as "restart" | "start" | "stop" | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { serviceName: result.serviceName, displayName: result.displayName, previousStatus: result.previousStatus, currentStatus: result.currentStatus },
+      };
+    },
+  },
+  {
+    name: "free_port",
+    description:
+      "Free a network port by killing whatever process is listening on it. WARNING: This is a write action — the process holding the port will be terminated. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      port: z.number().describe("Port number to free (1–65535)"),
+      force: z.boolean().optional().describe("Force kill the process. Default: false"),
+    },
+    handler: async (params) => {
+      const result = await freePort({
+        port: params.port as number,
+        force: params.force as boolean | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { port: result.port, processName: result.processName, pid: result.pid, killed: result.killed },
+      };
+    },
+  },
+  {
+    name: "clear_temp_files",
+    description:
+      "Delete temporary files from Windows temp directories to free disk space. WARNING: This is a write action — files will be permanently deleted. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      includeUserTemp: z.boolean().optional().describe("Clean user temp folder (%TEMP%). Default: true"),
+      includeSystemTemp: z.boolean().optional().describe("Clean system temp folder (C:\\Windows\\Temp). Default: true"),
+      includeWindowsTemp: z.boolean().optional().describe("Clean Windows Prefetch folder (more aggressive). Default: false"),
+      olderThanDays: z.number().optional().describe("Only delete files older than N days. Default: 1"),
+    },
+    handler: async (params) => {
+      const result = await clearTempFiles({
+        includeUserTemp: params.includeUserTemp as boolean | undefined,
+        includeSystemTemp: params.includeSystemTemp as boolean | undefined,
+        includeWindowsTemp: params.includeWindowsTemp as boolean | undefined,
+        olderThanDays: params.olderThanDays as number | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { totalFreedMB: result.totalFreedMB, filesDeleted: result.filesDeleted, errors: result.errors, locations: result.locations },
+      };
+    },
+  },
 ];
 
+/** Whether action tools (write operations) are enabled via --allow-actions flag */
+let actionsEnabled = false;
+
 /**
- * Get a tool definition by name.
+ * Enable action tools. Called when --allow-actions flag is present.
  */
-export function getToolByName(name: string): ToolDefinition | undefined {
-  return toolRegistry.find((t) => t.name === name);
+export function enableActions(): void {
+  actionsEnabled = true;
 }
 
 /**
- * Get all tool definitions formatted as OpenAI function-calling tool objects.
+ * Check if actions are currently enabled.
+ */
+export function areActionsEnabled(): boolean {
+  return actionsEnabled;
+}
+
+/**
+ * Get the list of tools that are currently active (respects --allow-actions gate).
+ * Diagnostic tools are always available. Action tools require --allow-actions.
+ */
+export function getActiveTools(): ToolDefinition[] {
+  if (actionsEnabled) return toolRegistry;
+  return toolRegistry.filter((t) => t.category !== "action");
+}
+
+/**
+ * Get a tool definition by name (only if it's currently active).
+ */
+export function getToolByName(name: string): ToolDefinition | undefined {
+  return getActiveTools().find((t) => t.name === name);
+}
+
+/**
+ * Get all active tool definitions formatted as OpenAI function-calling tool objects.
  */
 export function getToolsAsOpenAIFormat(): object[] {
-  return toolRegistry.map((tool) => {
+  return getActiveTools().map((tool) => {
     // Use Zod's built-in JSON schema generation via description metadata
     const properties: Record<string, object> = {};
 

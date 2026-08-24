@@ -2,10 +2,11 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import {
-  toolRegistry,
   getToolByName,
   getToolsAsOpenAIFormat,
+  getActiveTools,
   formatToolResponse,
+  type ToolDefinition,
 } from "./tools/registry.js";
 
 interface ChatMessage {
@@ -44,7 +45,7 @@ export function startHttpServer(port: number = 7890): void {
         "POST /v1/tools/:name": "Directly invoke a tool by name",
         "POST /v1/chat/completions": "OpenAI-compatible chat completions with tool execution",
       },
-      tools: toolRegistry.map((t) => t.name),
+      tools: getActiveTools().map((t) => t.name),
     });
   });
 
@@ -52,7 +53,7 @@ export function startHttpServer(port: number = 7890): void {
   app.get("/v1/tools", (c) => {
     return c.json({
       tools: getToolsAsOpenAIFormat(),
-      count: toolRegistry.length,
+      count: getActiveTools().length,
     });
   });
 
@@ -63,7 +64,7 @@ export function startHttpServer(port: number = 7890): void {
 
     if (!tool) {
       return c.json(
-        { error: `Tool '${name}' not found. Available: ${toolRegistry.map((t) => t.name).join(", ")}` },
+        { error: `Tool '${name}' not found. Available: ${getActiveTools().map((t) => t.name).join(", ")}` },
         404
       );
     }
@@ -226,7 +227,7 @@ export function startHttpServer(port: number = 7890): void {
             content: [
               "I'm WinPulse — a Windows system health assistant. I can help with:",
               "",
-              ...toolRegistry.map((t) => `- **${t.name}**: ${t.description}`),
+              ...getActiveTools().map((t) => `- **${t.name}**: ${t.description}`),
               "",
               "Ask me something like 'How is my system doing?' or 'What's using all my RAM?'",
             ].join("\n"),
@@ -256,7 +257,7 @@ export function startHttpServer(port: number = 7890): void {
  * Simple keyword detection to auto-route user messages to the right tool.
  * Used when LLMs don't support function calling directly.
  */
-function detectToolFromMessage(message: string): (typeof toolRegistry)[0] | null {
+function detectToolFromMessage(message: string): ToolDefinition | null {
   const lower = message.toLowerCase();
 
   if (lower.match(/\b(overview|health|status|how.*(system|computer|pc|machine))\b/)) {
@@ -279,6 +280,20 @@ function detectToolFromMessage(message: string): (typeof toolRegistry)[0] | null
   }
   if (lower.match(/\b(startup|boot|login|start.*program|slow.*boot)\b/)) {
     return getToolByName("startup_programs") || null;
+  }
+
+  // Action tools (only match if actions are enabled)
+  if (lower.match(/\b(kill|terminate|end|stop).*(process|task|pid)\b/)) {
+    return getToolByName("kill_process") || null;
+  }
+  if (lower.match(/\b(restart|start|stop).*(service|svc)\b/)) {
+    return getToolByName("restart_service") || null;
+  }
+  if (lower.match(/\b(free|release|clear|kill).*(port)\b/)) {
+    return getToolByName("free_port") || null;
+  }
+  if (lower.match(/\b(clear|clean|delete|remove).*(temp|tmp|temporary)\b/)) {
+    return getToolByName("clear_temp_files") || null;
   }
 
   return null;
