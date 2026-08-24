@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { systemOverview } from "./tools/system-overview.js";
 import { topProcesses } from "./tools/top-processes.js";
+import { portCheck } from "./tools/port-check.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -69,6 +70,36 @@ server.tool(
         "",
         "## Raw Data (by memory)",
         JSON.stringify(result.byMemory, null, 2),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// Port Check tool
+server.tool(
+  "port_check",
+  "Check which processes are listening on network ports. Can check a specific port or show all listening ports with conflict detection for common dev ports",
+  {
+    port: z.number().optional().describe("Specific port number to check (omit to show all listening ports)"),
+  },
+  async (params) => {
+    try {
+      const result = await portCheck({ port: params.port });
+      const output = [
+        "## Port Check",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
+        "",
+        "## Raw Data",
+        JSON.stringify(result.ports.slice(0, 30), null, 2),
       ].join("\n");
 
       return { content: [{ type: "text", text: output }] };
