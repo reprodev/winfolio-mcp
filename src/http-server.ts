@@ -301,6 +301,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(update|patch|windows.*update|kb\d|pending.*update|security.*update)\b/)) {
     return getToolByName("windows_updates") || null;
   }
+  if (lower.match(/\b(battery|charge|charging|power.*level|unplug|laptop.*power)\b/)) {
+    return getToolByName("battery_status") || null;
+  }
+  if (lower.match(/\b(scheduled.*task|cron|task.*scheduler|job.*failed|task.*fail)\b/)) {
+    return getToolByName("scheduled_tasks") || null;
+  }
+  if (lower.match(/\b(firewall|blocked|inbound|outbound|security.*rule|network.*protect)\b/)) {
+    return getToolByName("firewall_status") || null;
+  }
 
   // Action tools (only match if actions are enabled)
   if (lower.match(/\b(kill|terminate|end|stop).*(process|task|pid)\b/)) {

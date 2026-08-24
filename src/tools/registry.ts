@@ -16,6 +16,9 @@ import { dockerStatus } from "./docker-status.js";
 import { wslStatus } from "./wsl-status.js";
 import { installedSoftware } from "./installed-software.js";
 import { windowsUpdates } from "./windows-updates.js";
+import { batteryStatus } from "./battery-status.js";
+import { scheduledTasks } from "./scheduled-tasks.js";
+import { firewallStatus } from "./firewall-status.js";
 
 /**
  * Unified tool definition interface.
@@ -269,6 +272,54 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { pendingCount: result.pendingCount, lastInstallDate: result.lastInstallDate, autoUpdateEnabled: result.autoUpdateEnabled },
+      };
+    },
+  },
+  {
+    name: "battery_status",
+    description:
+      "Check laptop battery health: charge level, charging state, estimated time remaining, battery health percentage, and cycle count. Gracefully reports on desktops.",
+    parameters: {},
+    handler: async () => {
+      const result = await batteryStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: result.battery,
+      };
+    },
+  },
+  {
+    name: "scheduled_tasks",
+    description:
+      "List Windows scheduled tasks (non-system) with run status, last result, and next run time. Detects failed and orphaned tasks.",
+    parameters: {
+      filter: z.enum(["failed", "running", "disabled", "all"]).optional().describe("Filter tasks by state (default: 'all')"),
+      search: z.string().optional().describe("Search by task name or path"),
+    },
+    handler: async (params) => {
+      const result = await scheduledTasks({
+        filter: params.filter as "failed" | "running" | "disabled" | "all" | undefined,
+        search: params.search as string | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { totalCount: result.totalCount, failedCount: result.failedCount, tasks: result.tasks.slice(0, 20) },
+      };
+    },
+  },
+  {
+    name: "firewall_status",
+    description:
+      "Check Windows Firewall configuration: profile states (Domain/Private/Public), default actions, rules count, and recent blocked connections",
+    parameters: {},
+    handler: async () => {
+      const result = await firewallStatus();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { profiles: result.profiles, allEnabled: result.allEnabled, rulesCount: result.rulesCount },
       };
     },
   },
