@@ -316,6 +316,12 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(baseline|performance.*compare|snapshot|degradat|benchmark|monitor)\b/)) {
     return getToolByName("performance_baseline") || null;
   }
+  if (lower.match(/\b(ollama|local.*model|llm.*model|what.*model|model.*list)\b/)) {
+    return getToolByName("ollama_models") || null;
+  }
+  if (lower.match(/\b(report|export|generate.*report|health.*report|markdown.*report|full.*scan)\b/)) {
+    return getToolByName("system_report") || null;
+  }
 
   // Action tools (only match if actions are enabled)
   if (lower.match(/\b(kill|terminate|end|stop).*(process|task|pid)\b/)) {
@@ -329,6 +335,9 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   }
   if (lower.match(/\b(clear|clean|delete|remove).*(temp|tmp|temporary)\b/)) {
     return getToolByName("clear_temp_files") || null;
+  }
+  if (lower.match(/\b(notify|toast|alert|notification|popup)\b/)) {
+    return getToolByName("toast_notify") || null;
   }
 
   return null;

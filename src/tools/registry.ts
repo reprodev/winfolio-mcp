@@ -21,6 +21,9 @@ import { scheduledTasks } from "./scheduled-tasks.js";
 import { firewallStatus } from "./firewall-status.js";
 import { uptimeHistory } from "./uptime-history.js";
 import { performanceBaseline } from "./performance-baseline.js";
+import { ollamaModels } from "./ollama-models.js";
+import { toastNotify } from "./toast-notify.js";
+import { systemReport } from "./system-report.js";
 
 /**
  * Unified tool definition interface.
@@ -368,6 +371,41 @@ export const toolRegistry: ToolDefinition[] = [
     },
   },
 
+  // ===== INTEGRATIONS =====
+
+  {
+    name: "ollama_models",
+    description:
+      "List locally installed Ollama models with size, quantization info, and family. Detects if Ollama is installed and running. Useful for LLM inventory management.",
+    parameters: {},
+    handler: async () => {
+      const result = await ollamaModels();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { installed: result.installed, running: result.running, models: result.models, totalSizeGB: result.totalSizeGB },
+      };
+    },
+  },
+  {
+    name: "system_report",
+    description:
+      "Generate a comprehensive system health report as a Markdown file. Runs all diagnostic tools and exports results to ~/.winpulse/. Useful for sharing with team or attaching to support tickets.",
+    parameters: {
+      outputPath: z.string().optional().describe("Custom output file path (default: ~/.winpulse/winpulse-report-<timestamp>.md)"),
+    },
+    handler: async (params) => {
+      const result = await systemReport({
+        outputPath: params.outputPath as string | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { filePath: result.filePath, toolsRun: result.toolsRun, toolsFailed: result.toolsFailed },
+      };
+    },
+  },
+
   // ===== ACTION TOOLS (require --allow-actions) =====
 
   {
@@ -457,6 +495,29 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { totalFreedMB: result.totalFreedMB, filesDeleted: result.filesDeleted, errors: result.errors, locations: result.locations },
+      };
+    },
+  },
+  {
+    name: "toast_notify",
+    description:
+      "Send a native Windows toast notification (balloon tip). Useful for alerts, reminders, or signaling when a long operation completes. WARNING: This is a write action. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      title: z.string().describe("Notification title"),
+      message: z.string().describe("Notification body text"),
+      icon: z.enum(["info", "warning", "error"]).optional().describe("Notification icon type (default: 'info')"),
+    },
+    handler: async (params) => {
+      const result = await toastNotify({
+        title: params.title as string,
+        message: params.message as string,
+        icon: params.icon as "info" | "warning" | "error" | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { sent: result.sent, title: result.title, message: result.message },
       };
     },
   },
