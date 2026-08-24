@@ -46,6 +46,9 @@ import { pendingReboots } from "./pending-reboots.js";
 import { slowBootAnalysis } from "./slow-boot-analysis.js";
 import { largeFiles } from "./large-files.js";
 import { duplicateFiles } from "./duplicate-files.js";
+import { wifiNetworks } from "./wifi-networks.js";
+import { hostsFile } from "./hosts-file.js";
+import { activeConnections } from "./active-connections.js";
 
 /**
  * Unified tool definition interface.
@@ -526,6 +529,55 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { groups: result.groups, totalDuplicates: result.totalDuplicates, wastedGB: result.wastedGB },
+      };
+    },
+  },
+
+  // ===== NETWORKING (ADVANCED) =====
+
+  {
+    name: "wifi_networks",
+    description:
+      "Show visible WiFi networks with signal strength, security type, and band. Lists saved profiles and detects weak signal or open networks.",
+    parameters: {},
+    handler: async () => {
+      const result = await wifiNetworks();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { connected: result.connected, currentNetwork: result.currentNetwork, visible: result.visible, savedProfiles: result.savedProfiles },
+      };
+    },
+  },
+  {
+    name: "hosts_file",
+    description:
+      "Read and analyze the Windows hosts file. Detects suspicious redirects, blocked legitimate services, and oversized hosts files.",
+    parameters: {},
+    handler: async () => {
+      const result = await hostsFile();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { entries: result.entries.slice(0, 30), activeCount: result.activeCount, suspiciousCount: result.suspiciousCount },
+      };
+    },
+  },
+  {
+    name: "active_connections",
+    description:
+      "Show active TCP network connections grouped by process (like netstat). Detects processes with many connections and unusual remote ports.",
+    parameters: {
+      state: z.enum(["established", "listening", "time_wait", "all"]).optional().describe("Filter by connection state (default: 'established')"),
+    },
+    handler: async (params) => {
+      const result = await activeConnections({
+        state: params.state as "established" | "listening" | "time_wait" | "all" | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { connections: result.connections.slice(0, 30), totalCount: result.totalCount, byProcess: result.byProcess },
       };
     },
   },

@@ -352,6 +352,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(duplicate|dup.*file|same.*file|identical.*file|wasted.*space)\b/)) {
     return getToolByName("duplicate_files") || null;
   }
+  if (lower.match(/\b(wifi|wi-fi|wireless.*network|ssid|signal.*strength|saved.*network)\b/)) {
+    return getToolByName("wifi_networks") || null;
+  }
+  if (lower.match(/\b(hosts.*file|hosts.*entry|redirect|blocked.*site|dns.*hijack)\b/)) {
+    return getToolByName("hosts_file") || null;
+  }
+  if (lower.match(/\b(active.*connect|netstat|established|tcp.*connect|who.*connect)\b/)) {
+    return getToolByName("active_connections") || null;
+  }
   if (lower.match(/\b(crash.*dump|bsod|blue.*screen|minidump|memory\.dmp)\b/)) {
     return getToolByName("crash_dumps") || null;
   }
