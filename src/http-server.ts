@@ -415,6 +415,18 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(vscode.*ext|vs.*code.*ext|extension|code.*plugin)\b/)) {
     return getToolByName("vscode_extensions") || null;
   }
+  if (lower.match(/\b(ssh.*key|id_rsa|id_ed25519|ssh.*agent|ssh.*config)\b/)) {
+    return getToolByName("ssh_keys") || null;
+  }
+  if (lower.match(/\b(wsl.*disk|wsl.*vhd|wsl.*space|wsl.*size|ext4.*vhdx)\b/)) {
+    return getToolByName("wsl_disk_usage") || null;
+  }
+  if (lower.match(/\b(localhost.*server|dev.*server|what.*running.*local|local.*port)\b/)) {
+    return getToolByName("localhost_servers") || null;
+  }
+  if (lower.match(/\b(dotnet.*sdk|\.net.*sdk|dotnet.*runtime|dotnet.*version|global.*json)\b/)) {
+    return getToolByName("dotnet_sdks") || null;
+  }
   if (lower.match(/\b(report|export|generate.*report|health.*report|markdown.*report|full.*scan)\b/)) {
     return getToolByName("system_report") || null;
   }

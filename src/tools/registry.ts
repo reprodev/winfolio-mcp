@@ -59,6 +59,10 @@ import { windowsLicense } from "./windows-license.js";
 import { virtualMemory } from "./virtual-memory.js";
 import { timeSync } from "./time-sync.js";
 import { systemErrors } from "./system-errors.js";
+import { sshKeys } from "./ssh-keys.js";
+import { wslDiskUsage } from "./wsl-disk-usage.js";
+import { localhostServers } from "./localhost-servers.js";
+import { dotnetSdks } from "./dotnet-sdks.js";
 
 /**
  * Unified tool definition interface.
@@ -848,6 +852,46 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { extensions: result.extensions.slice(0, 30), totalCount: result.totalCount },
       };
+    },
+  },
+  {
+    name: "ssh_keys",
+    description:
+      "List SSH keys in ~/.ssh with type, age, passphrase status, and fingerprint. Checks ssh-agent status and config file presence.",
+    parameters: {},
+    handler: async () => {
+      const result = await sshKeys();
+      return { summary: result.summary, recommendations: result.recommendations, data: { keys: result.keys, configExists: result.configExists, agentRunning: result.agentRunning } };
+    },
+  },
+  {
+    name: "wsl_disk_usage",
+    description:
+      "Show WSL virtual hard disk (VHD) sizes on the Windows filesystem. VHDs grow but don't auto-shrink — this helps find wasted space.",
+    parameters: {},
+    handler: async () => {
+      const result = await wslDiskUsage();
+      return { summary: result.summary, recommendations: result.recommendations, data: { installed: result.installed, disks: result.disks, totalVhdGB: result.totalVhdGB } };
+    },
+  },
+  {
+    name: "localhost_servers",
+    description:
+      "Scan common development ports (3000-65535) for listening services. Shows what dev servers, databases, and tools are currently running locally.",
+    parameters: {},
+    handler: async () => {
+      const result = await localhostServers();
+      return { summary: result.summary, recommendations: result.recommendations, data: { servers: result.servers, totalCount: result.totalCount } };
+    },
+  },
+  {
+    name: "dotnet_sdks",
+    description:
+      "List all installed .NET SDK and runtime versions. Detects global.json pin mismatches and end-of-life versions.",
+    parameters: {},
+    handler: async () => {
+      const result = await dotnetSdks();
+      return { summary: result.summary, recommendations: result.recommendations, data: { sdks: result.sdks, runtimes: result.runtimes, globalJsonVersion: result.globalJsonVersion } };
     },
   },
 
