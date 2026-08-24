@@ -36,6 +36,9 @@ import { vscodeExtensions } from "./vscode-extensions.js";
 import { openShares } from "./open-shares.js";
 import { userAccounts } from "./user-accounts.js";
 import { defenderStatus } from "./defender-status.js";
+import { flushDns } from "./flush-dns.js";
+import { emptyRecycleBin } from "./empty-recycle-bin.js";
+import { toggleDarkMode } from "./toggle-dark-mode.js";
 
 /**
  * Unified tool definition interface.
@@ -718,6 +721,55 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { sent: result.sent, title: result.title, message: result.message },
+      };
+    },
+  },
+  {
+    name: "flush_dns",
+    description:
+      "Flush the Windows DNS resolver cache. Common troubleshooting step when websites aren't resolving correctly. WARNING: Write action. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {},
+    handler: async () => {
+      const result = await flushDns();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { flushed: result.flushed, entriesBefore: result.entriesBefore },
+      };
+    },
+  },
+  {
+    name: "empty_recycle_bin",
+    description:
+      "Empty the Windows Recycle Bin to permanently delete all items and free disk space. WARNING: Write action — files cannot be recovered. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {},
+    handler: async () => {
+      const result = await emptyRecycleBin();
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { emptied: result.emptied, itemCount: result.itemCount, sizeMB: result.sizeMB },
+      };
+    },
+  },
+  {
+    name: "toggle_dark_mode",
+    description:
+      "Switch Windows between dark and light mode (both apps and system theme). WARNING: Write action — changes system appearance. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      mode: z.enum(["dark", "light", "toggle"]).optional().describe("Target mode: 'dark', 'light', or 'toggle' to switch (default: 'toggle')"),
+    },
+    handler: async (params) => {
+      const result = await toggleDarkMode({
+        mode: params.mode as "dark" | "light" | "toggle" | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { newMode: result.newMode, previousMode: result.previousMode },
       };
     },
   },

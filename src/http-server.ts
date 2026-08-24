@@ -375,6 +375,15 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(notify|toast|alert|notification|popup)\b/)) {
     return getToolByName("toast_notify") || null;
   }
+  if (lower.match(/\b(flush.*dns|dns.*flush|clear.*dns|dns.*cache.*clear)\b/)) {
+    return getToolByName("flush_dns") || null;
+  }
+  if (lower.match(/\b(recycle.*bin|empty.*trash|clear.*recycle|deleted.*files)\b/)) {
+    return getToolByName("empty_recycle_bin") || null;
+  }
+  if (lower.match(/\b(dark.*mode|light.*mode|toggle.*theme|switch.*theme|night.*mode)\b/)) {
+    return getToolByName("toggle_dark_mode") || null;
+  }
 
   return null;
 }
