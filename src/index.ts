@@ -9,6 +9,7 @@ import { portCheck } from "./tools/port-check.js";
 import { servicesStatus } from "./tools/services-status.js";
 import { eventLogErrors } from "./tools/event-log-errors.js";
 import { diskUsage } from "./tools/disk-usage.js";
+import { startupPrograms } from "./tools/startup-programs.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -178,6 +179,31 @@ server.tool(
       const result = await diskUsage();
       const output = [
         "## Disk Usage",
+        "",
+        result.summary,
+        "",
+        "## Recommendations",
+        ...result.recommendations.map((r) => `- ${r}`),
+      ].join("\n");
+
+      return { content: [{ type: "text", text: output }] };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { content: [{ type: "text", text: `Error: ${message}` }], isError: true };
+    }
+  }
+);
+
+// Startup Programs tool
+server.tool(
+  "startup_programs",
+  "Show programs that run at Windows startup/login with recommendations on what's safe to disable for faster boot",
+  {},
+  async () => {
+    try {
+      const result = await startupPrograms();
+      const output = [
+        "## Startup Programs",
         "",
         result.summary,
         "",
