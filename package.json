@@ -1,7 +1,7 @@
 {
   "name": "winpulse-mcp",
-  "version": "0.1.0",
-  "description": "Windows System Health MCP Server — read-only system diagnostics with actionable recommendations for AI assistants",
+  "version": "0.2.0",
+  "description": "Windows System Health MCP Server — diagnostics, write actions, and monitoring with actionable recommendations for AI assistants",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -10,7 +10,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
+    "start:actions": "node dist/index.js --allow-actions",
     "serve": "node dist/index.js --serve",
+    "serve:actions": "node dist/index.js --serve --allow-actions",
     "dev": "tsc --watch"
   },
   "keywords": [
@@ -18,6 +20,7 @@
     "windows",
     "system-health",
     "diagnostics",
+    "monitoring",
     "ai",
     "llm",
     "model-context-protocol",
@@ -25,7 +28,12 @@
     "ollama",
     "powershell",
     "sysadmin",
-    "devtools"
+    "devtools",
+    "docker",
+    "wsl",
+    "gpu",
+    "network",
+    "process-management"
   ],
   "author": "",
   "license": "MIT",

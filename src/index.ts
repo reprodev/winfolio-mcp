@@ -33,7 +33,7 @@ if (serveMode) {
   // MCP stdio mode (Claude, Kiro, Cursor, etc.)
   const server = new McpServer({
     name: "winpulse-mcp",
-    version: "0.1.0",
+    version: "0.2.0",
   });
 
   // Register all active tools from the unified registry
