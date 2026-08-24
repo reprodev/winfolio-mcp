@@ -346,6 +346,12 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(memory.*leak|handle.*leak|growing.*memory|runaway.*memory)\b/)) {
     return getToolByName("memory_leaks") || null;
   }
+  if (lower.match(/\b(large.*file|big.*file|biggest.*file|what.*taking.*space|file.*size)\b/)) {
+    return getToolByName("large_files") || null;
+  }
+  if (lower.match(/\b(duplicate|dup.*file|same.*file|identical.*file|wasted.*space)\b/)) {
+    return getToolByName("duplicate_files") || null;
+  }
   if (lower.match(/\b(crash.*dump|bsod|blue.*screen|minidump|memory\.dmp)\b/)) {
     return getToolByName("crash_dumps") || null;
   }

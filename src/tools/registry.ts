@@ -44,6 +44,8 @@ import { memoryLeaks } from "./memory-leaks.js";
 import { crashDumps } from "./crash-dumps.js";
 import { pendingReboots } from "./pending-reboots.js";
 import { slowBootAnalysis } from "./slow-boot-analysis.js";
+import { largeFiles } from "./large-files.js";
+import { duplicateFiles } from "./duplicate-files.js";
 
 /**
  * Unified tool definition interface.
@@ -479,6 +481,51 @@ export const toolRegistry: ToolDefinition[] = [
         summary: result.summary,
         recommendations: result.recommendations,
         data: { enabled: result.enabled, restorePoints: result.restorePoints, totalCount: result.totalCount },
+      };
+    },
+  },
+
+  // ===== STORAGE & CLEANUP =====
+
+  {
+    name: "large_files",
+    description:
+      "Find the largest files on a drive or in a directory. Helps identify what's consuming disk space — ISOs, logs, downloads, backups, etc.",
+    parameters: {
+      path: z.string().optional().describe("Directory to scan (default: user profile)"),
+      minSizeMB: z.number().optional().describe("Minimum file size in MB to include (default: 100)"),
+      count: z.number().optional().describe("Maximum number of results (default: 20)"),
+    },
+    handler: async (params) => {
+      const result = await largeFiles({
+        path: params.path as string | undefined,
+        minSizeMB: params.minSizeMB as number | undefined,
+        count: params.count as number | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { files: result.files, totalSizeGB: result.totalSizeGB },
+      };
+    },
+  },
+  {
+    name: "duplicate_files",
+    description:
+      "Find duplicate files by content hash. Scans user profile by default for files over 10MB that have identical copies, wasting disk space.",
+    parameters: {
+      path: z.string().optional().describe("Directory to scan for duplicates (default: user profile)"),
+      minSizeMB: z.number().optional().describe("Minimum file size in MB to check (default: 10)"),
+    },
+    handler: async (params) => {
+      const result = await duplicateFiles({
+        path: params.path as string | undefined,
+        minSizeMB: params.minSizeMB as number | undefined,
+      });
+      return {
+        summary: result.summary,
+        recommendations: result.recommendations,
+        data: { groups: result.groups, totalDuplicates: result.totalDuplicates, wastedGB: result.wastedGB },
       };
     },
   },
