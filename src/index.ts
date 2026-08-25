@@ -17,8 +17,34 @@ import { startHttpServer } from "./http-server.js";
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
 const allowActions = args.includes("--allow-actions");
+const versionFlag = args.includes("--version") || args.includes("-v");
+const listToolsFlag = args.includes("--list-tools");
 const portArg = args.find((a) => a.startsWith("--port="));
 const port = portArg ? parseInt(portArg.split("=")[1], 10) : 7890;
+
+// --version: print version and exit
+if (versionFlag) {
+  console.log(`winpulse-mcp v0.3.0`);
+  console.log(`Tools: ${toolRegistry.length} total (${toolRegistry.filter((t) => t.category !== "action").length} diagnostics, ${toolRegistry.filter((t) => t.category === "action").length} actions)`);
+  console.log(`Transports: MCP stdio (default), HTTP (--serve)`);
+  process.exit(0);
+}
+
+// --list-tools: print all tools with descriptions and exit
+if (listToolsFlag) {
+  // Enable actions to show all tools
+  enableActions();
+  console.log(`winpulse-mcp — ${toolRegistry.length} tools\n`);
+  console.log("DIAGNOSTIC TOOLS:");
+  for (const tool of toolRegistry.filter((t) => t.category !== "action")) {
+    console.log(`  ${tool.name.padEnd(28)} ${tool.description.substring(0, 80)}`);
+  }
+  console.log("\nACTION TOOLS (require --allow-actions):");
+  for (const tool of toolRegistry.filter((t) => t.category === "action")) {
+    console.log(`  ${tool.name.padEnd(28)} ${tool.description.substring(0, 80)}`);
+  }
+  process.exit(0);
+}
 
 // Enable action tools if flag is present
 if (allowActions) {
