@@ -35,11 +35,11 @@
     "network",
     "process-management"
   ],
-  "author": "",
+  "author": "reprodev",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://github.com/reprodev/winfolio-mcp.git"
   },
   "os": ["win32"],
   "dependencies": {
