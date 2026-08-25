@@ -24,7 +24,7 @@ const port = portArg ? parseInt(portArg.split("=")[1], 10) : 7890;
 
 // --version: print version and exit
 if (versionFlag) {
-  console.log(`winpulse-mcp v0.3.0`);
+  console.log(`winpulse-mcp v0.4.0`);
   console.log(`Tools: ${toolRegistry.length} total (${toolRegistry.filter((t) => t.category !== "action").length} diagnostics, ${toolRegistry.filter((t) => t.category === "action").length} actions)`);
   console.log(`Transports: MCP stdio (default), HTTP (--serve)`);
   process.exit(0);
@@ -59,7 +59,7 @@ if (serveMode) {
   // MCP stdio mode (Claude, Kiro, Cursor, etc.)
   const server = new McpServer({
     name: "winpulse-mcp",
-    version: "0.3.0",
+    version: "0.4.0",
   });
 
   // Register all active tools from the unified registry

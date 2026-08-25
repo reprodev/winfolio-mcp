@@ -1,39 +1,40 @@
-# WinPulse MCP
+# WinPulse MCP Server
 
-**Windows System Health for AI Assistants**
+**The most comprehensive Windows system health toolkit for AI assistants.**
 
-A read-only Windows system diagnostics MCP server that gives AI assistants (Claude, Kiro, Cursor, Ollama, LM Studio) real-time visibility into your system's health — with actionable recommendations.
+87 tools covering diagnostics, security, developer workflows, hardware monitoring, networking, and system maintenance — all accessible via MCP (Claude, Kiro, Cursor) or an OpenAI-compatible HTTP API (Ollama, LM Studio, Open WebUI).
 
-No other MCP server does Windows-specific system introspection at this depth. If you're on Windows and use AI tools, this fills a real gap.
+Every tool returns actionable recommendations, not just raw data.
 
-## Features
+## Quick Start
 
-- **7 diagnostic tools** covering CPU, RAM, disk, ports, services, event logs, and startup programs
-- **Actionable recommendations** — not just raw data, but "here's what you should do"
-- **Dual transport** — MCP stdio for Claude/Kiro/Cursor + OpenAI-compatible HTTP for local LLMs
-- **AV-safe** — uses temp `.ps1` files instead of encoded commands (won't trigger AVG/Norton/Defender)
-- **Read-only** — no destructive actions, safe to run
-- **Zero config** — works out of the box on any Windows 10/11 machine
+```bash
+# Install dependencies
+npm install
 
-## Tools
+# Build
+npm run build
 
-| Tool | Description |
-|------|-------------|
-| `system_overview` | CPU, RAM, uptime, OS version at a glance |
-| `top_processes` | Highest CPU/RAM consumers with "what to close" advice |
-| `port_check` | What's listening on which port, dev conflict detection |
-| `services_status` | Windows services health, flags critical stopped services |
-| `event_log_errors` | Recent errors from Event Viewer with plain-English explanations |
-| `disk_usage` | Drive space analysis with cleanup suggestions |
-| `startup_programs` | Boot programs with "safe to disable" recommendations |
+# Run in MCP mode (Claude, Kiro, Cursor)
+npm start
 
-## Installation
+# Run with write actions enabled
+npm run start:actions
 
-### MCP Mode (Claude Desktop / Kiro / Cursor)
+# Run as HTTP server for local LLMs
+npm run serve
 
-Add to your MCP configuration:
+# Check version and tool count
+node dist/index.js --version
 
-**Claude Desktop** (`claude_desktop_config.json`):
+# List all available tools
+node dist/index.js --list-tools
+```
+
+## MCP Configuration
+
+Add to your MCP client config (Claude Desktop, Kiro, Cursor):
+
 ```json
 {
   "mcpServers": {
@@ -45,120 +46,232 @@ Add to your MCP configuration:
 }
 ```
 
-**Kiro** (`.kiro/settings/mcp.json`):
+With actions enabled:
+
 ```json
 {
   "mcpServers": {
     "winpulse": {
       "command": "node",
-      "args": ["C:/path/to/winpulse-mcp/dist/index.js"],
-      "disabled": false
+      "args": ["C:/path/to/winpulse-mcp/dist/index.js", "--allow-actions"]
     }
   }
 }
 ```
 
-### HTTP Mode (Ollama / LM Studio / Open WebUI)
+## HTTP Mode (OpenAI-Compatible)
 
-Start the server:
 ```bash
-node dist/index.js --serve
-```
+npm run serve
+# Server starts on http://localhost:7890
 
-Or with a custom port:
-```bash
+# Custom port
 node dist/index.js --serve --port=8080
 ```
 
-The server starts on `http://localhost:7890` with these endpoints:
+Endpoints:
+- `GET /` — Server info and tool list
+- `GET /v1/tools` — Tools in OpenAI function-calling format
+- `POST /v1/tools/:name` — Invoke a tool directly
+- `POST /v1/chat/completions` — OpenAI-compatible chat with auto tool routing
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Server info and available tools |
-| `/v1/tools` | GET | Tools in OpenAI function-calling format |
-| `/v1/tools/:name` | POST | Directly invoke a tool |
-| `/v1/chat/completions` | POST | OpenAI-compatible chat with auto-routing |
+## Tools (87 total)
 
-**Example — direct tool call:**
-```bash
-curl -X POST http://localhost:7890/v1/tools/disk_usage -H "Content-Type: application/json" -d "{}"
-```
+### Core Diagnostics (7)
 
-**Example — chat completions:**
-```bash
-curl -X POST http://localhost:7890/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{"messages":[{"role":"user","content":"What is using all my RAM?"}]}'
-```
+| Tool | Description |
+|------|-------------|
+| `system_overview` | CPU, RAM, uptime, OS version with health recommendations |
+| `top_processes` | Top CPU/memory consumers with resource hog detection |
+| `port_check` | Listening ports with conflict detection for dev ports |
+| `services_status` | Windows services health, critical service monitoring |
+| `event_log_errors` | Recent errors with plain-English explanations |
+| `disk_usage` | Drive space analysis with cleanup suggestions |
+| `startup_programs` | Boot programs with safe-to-disable recommendations |
 
-## Example Queries
+### System & OS (4)
 
-Ask your AI assistant:
+| Tool | Description |
+|------|-------------|
+| `windows_license` | Activation status, edition, license type |
+| `virtual_memory` | Page file config, commit charge, swap analysis |
+| `time_sync` | NTP server, clock skew, W32Time service |
+| `system_errors` | Categorized critical/error events (disk, driver, network, etc.) |
 
-- "How is my system doing right now?"
-- "What's using all my RAM?"
-- "Is anything listening on port 3000?"
-- "Are all my important services running?"
-- "Any errors on my machine today?"
-- "How's my disk space?"
-- "What's slowing my boot time?"
+### Hardware (6)
 
-## Building from Source
+| Tool | Description |
+|------|-------------|
+| `gpu_status` | GPU model, VRAM, driver version, utilization |
+| `battery_status` | Charge, health %, cycle count, time remaining |
+| `thermal_status` | CPU/system temperatures, overheat detection |
+| `ram_details` | DIMM slots, speed, type, upgrade potential |
+| `bios_info` | UEFI/BIOS version, Secure Boot, TPM status |
+| `display_info` | Monitors, resolution, refresh rate, scaling |
 
-```bash
-npm install
-npm run build
-```
+### Networking (9)
 
-## Requirements
+| Tool | Description |
+|------|-------------|
+| `network_info` | Adapters, IP, DNS, gateway, public IP |
+| `wifi_networks` | Visible networks, signal strength, saved profiles |
+| `active_connections` | TCP connections grouped by process (netstat) |
+| `hosts_file` | Hosts entries with suspicious redirect detection |
+| `vpn_status` | Connected VPNs, third-party adapter detection |
+| `proxy_settings` | System proxy, WPAD, env var proxies |
+| `network_speed` | Adapter link speeds, throughput stats |
+| `bluetooth_devices` | Paired devices, battery levels, connection status |
+| `audio_devices` | Playback/recording devices, status |
 
-- Windows 10 or Windows 11
-- Node.js 20+
-- PowerShell 5.1+ (included with Windows)
+### Storage & Cleanup (2)
+
+| Tool | Description |
+|------|-------------|
+| `large_files` | Find biggest files on disk by size |
+| `duplicate_files` | Find identical files wasting space (MD5 hash) |
+
+### Performance & Troubleshooting (5)
+
+| Tool | Description |
+|------|-------------|
+| `task_manager_summary` | All-in-one CPU/RAM/Disk/Network/GPU snapshot |
+| `memory_leaks` | Detect processes with growing memory, excessive handles |
+| `crash_dumps` | BSOD minidumps, app crashes, crash frequency |
+| `pending_reboots` | Check all reboot-required flags |
+| `slow_boot_analysis` | Boot time phases, slow startup items |
+
+### Security (7)
+
+| Tool | Description |
+|------|-------------|
+| `firewall_status` | Profile states, rules count, recent blocks |
+| `defender_status` | Real-time protection, definitions, threats |
+| `open_shares` | SMB shares with permission audit |
+| `user_accounts` | Local accounts, admin audit, password age |
+| `bitlocker_status` | Drive encryption status per volume |
+| `exploit_protection` | DEP, ASLR, CFG, HVCI, Credential Guard |
+| `privacy_settings` | Telemetry, advertising ID, location, camera/mic |
+
+### Developer Tools (12)
+
+| Tool | Description |
+|------|-------------|
+| `dev_environments` | Installed SDKs (Node, Python, .NET, Java, Go, Rust) |
+| `git_repos` | Repos with uncommitted/unpushed changes |
+| `npm_global_packages` | Global packages, deprecated detection |
+| `vscode_extensions` | Extensions with heavy/deprecated flagging |
+| `ssh_keys` | Key inventory, passphrase audit, agent status |
+| `wsl_disk_usage` | WSL VHD sizes, compaction recommendations |
+| `localhost_servers` | Dev ports scan (what's running locally) |
+| `dotnet_sdks` | .NET SDK/runtime versions, global.json verification |
+| `docker_status` | Containers, images, daemon status |
+| `wsl_status` | Distros, versions, running state |
+| `installed_software` | Programs with bloatware detection |
+| `environment_variables` | PATH analysis, key env vars |
+
+### Maintenance (8)
+
+| Tool | Description |
+|------|-------------|
+| `windows_updates` | Pending updates, history, auto-update health |
+| `scheduled_tasks` | Non-system tasks, failed task detection |
+| `windows_features` | Optional features (Hyper-V, WSL, IIS, Sandbox) |
+| `startup_impact` | Startup items with boot impact rating |
+| `driver_issues` | Missing/failed/outdated drivers |
+| `windows_search` | Indexer status, index size |
+| `certificate_store` | Expiring/expired SSL certs |
+| `system_restore_points` | Restore points, age, creation triggers |
+
+### Monitoring (2)
+
+| Tool | Description |
+|------|-------------|
+| `uptime_history` | Boot/shutdown events, stability score |
+| `performance_baseline` | Snapshot and compare system metrics over time |
+
+### Workflow & Productivity (3)
+
+| Tool | Description |
+|------|-------------|
+| `clipboard_history` | Current clipboard, history entries |
+| `recent_files` | Recently accessed files with search |
+| `power_plan` | Active plan, throttle detection |
+
+### Automation (2)
+
+| Tool | Description |
+|------|-------------|
+| `powershell_profile` | Profile load time, module imports audit |
+| `startup_services` | Auto-start services, failed detection |
+
+### Additional Diagnostics (5)
+
+| Tool | Description |
+|------|-------------|
+| `font_list` | Installed fonts with search |
+| `usb_devices` | Connected USB peripherals and drives |
+| `disk_health` | S.M.A.R.T. data, wear level, drive failure prediction |
+| `screen_recording` | Detect active recording/sharing software |
+| `ollama_models` | Local Ollama model inventory |
+
+### Integrations (2)
+
+| Tool | Description |
+|------|-------------|
+| `system_report` | Generate full Markdown health report |
+| `toast_notify` | Send Windows toast notifications (action) |
+
+### Write Actions (12, require `--allow-actions`)
+
+| Tool | Description |
+|------|-------------|
+| `kill_process` | Terminate a process by PID or name |
+| `restart_service` | Restart/start/stop a Windows service |
+| `free_port` | Kill the process holding a port |
+| `clear_temp_files` | Delete temp files to free space |
+| `flush_dns` | Clear DNS resolver cache |
+| `empty_recycle_bin` | Permanently delete Recycle Bin contents |
+| `toggle_dark_mode` | Switch Windows dark/light theme |
+| `restart_computer` | Schedule a system restart |
+| `disable_startup_item` | Disable a startup program |
+| `create_restore_point` | Create a System Restore point |
+| `set_power_plan` | Switch power plan (Balanced/High Performance/etc.) |
+| `toast_notify` | Send a native Windows notification |
 
 ## Architecture
 
 ```
-┌─────────────────────┐     ┌──────────────────────────────┐
-│ Claude / Kiro       │     │ Ollama / LM Studio           │
-│ Cursor              │     │ Open WebUI / curl            │
-└──────────┬──────────┘     └──────────────┬───────────────┘
-           │ MCP stdio                     │ HTTP :7890
-           ▼                               ▼
-┌──────────────────────────────────────────────────────────┐
-│                   winpulse-mcp                            │
-│  ┌─────────────────────────────────────────────────────┐ │
-│  │              Tool Registry (7 tools)                 │ │
-│  └─────────────────────┬───────────────────────────────┘ │
-│                        │                                  │
-│  ┌─────────────────────▼───────────────────────────────┐ │
-│  │         PowerShell Executor (AV-safe)               │ │
-│  │     Temp .ps1 files + -File execution               │ │
-│  └─────────────────────┬───────────────────────────────┘ │
-└────────────────────────┼─────────────────────────────────┘
-                         │
-        ┌────────────────┼────────────────┐
-        ▼                ▼                ▼
-  Get-Process    Get-Volume     Get-WinEvent
-  Get-Service    Get-NetTCP     Registry keys
-  Get-CimInstance              Task Scheduler
+src/
+  index.ts              — Entry point, CLI flags, MCP/HTTP transport selection
+  powershell.ts         — AV-safe PowerShell executor (temp .ps1 files)
+  http-server.ts        — Hono-based OpenAI-compatible HTTP server
+  tools/
+    registry.ts         — Unified tool registry (both transports consume this)
+    *.ts                — Individual tool implementations
 ```
 
-## How It Works
+Key design decisions:
+- **AV-safe execution**: PowerShell scripts written to temp `.ps1` files and run with `-File` flag (not `-EncodedCommand` which triggers antivirus heuristics)
+- **Unified registry**: Single tool definition consumed by both MCP and HTTP transports
+- **Graceful degradation**: Tools detect when features aren't available (Docker not installed, no WiFi adapter, etc.) and return helpful messages instead of errors
+- **Actionable recommendations**: Every tool returns not just data but what to do about it
+- **Gated write actions**: Dangerous operations require explicit `--allow-actions` flag
 
-1. Your AI assistant calls a WinPulse tool (e.g., `system_overview`)
-2. WinPulse writes a diagnostic PowerShell script to a temp file
-3. Executes it with `powershell.exe -File` (AV-safe, no encoded commands)
-4. Parses the JSON output and adds intelligent recommendations
-5. Returns structured data + human-readable summary + actionable advice
+## CLI Flags
 
-## Security Notes
+| Flag | Description |
+|------|-------------|
+| `--serve` | Start HTTP server instead of MCP stdio |
+| `--port=N` | HTTP server port (default: 7890) |
+| `--allow-actions` | Enable write action tools |
+| `--version`, `-v` | Print version and tool count |
+| `--list-tools` | Print all tools with descriptions |
 
-- **Read-only**: No tool modifies system state. All queries are diagnostic.
-- **AV-safe**: Uses `-File` execution of named `.ps1` scripts (not `-EncodedCommand` which AV flags as malware)
-- **No network**: Tools only query local system state. No data leaves your machine.
-- **Temp cleanup**: Script files are deleted immediately after execution.
-- **No elevation**: Runs with your current user permissions. No admin required (though some data may be limited without admin).
+## Requirements
+
+- Windows 10/11
+- Node.js 20+
+- PowerShell 5.1+ (ships with Windows)
 
 ## License
 
