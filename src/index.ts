@@ -2,10 +2,10 @@
 
 import { platform } from "node:os";
 
-// Platform check — WinPulse only works on Windows
+// Platform check — WinFolio only works on Windows
 if (platform() !== "win32") {
-  console.error("[winpulse-mcp] Error: This server requires Windows (detected: " + platform() + ")");
-  console.error("[winpulse-mcp] WinPulse uses PowerShell and Windows-specific APIs for system diagnostics.");
+  console.error("[winfolio-mcp] Error: This server requires Windows (detected: " + platform() + ")");
+  console.error("[winfolio-mcp] WinFolio uses PowerShell and Windows-specific APIs for system diagnostics.");
   process.exit(1);
 }
 
@@ -24,7 +24,7 @@ const port = portArg ? parseInt(portArg.split("=")[1], 10) : 7890;
 
 // --version: print version and exit
 if (versionFlag) {
-  console.log(`winpulse-mcp v0.4.0`);
+  console.log(`winfolio-mcp v0.4.0`);
   console.log(`Tools: ${toolRegistry.length} total (${toolRegistry.filter((t) => t.category !== "action").length} diagnostics, ${toolRegistry.filter((t) => t.category === "action").length} actions)`);
   console.log(`Transports: MCP stdio (default), HTTP (--serve)`);
   process.exit(0);
@@ -34,7 +34,7 @@ if (versionFlag) {
 if (listToolsFlag) {
   // Enable actions to show all tools
   enableActions();
-  console.log(`winpulse-mcp — ${toolRegistry.length} tools\n`);
+  console.log(`winfolio-mcp — ${toolRegistry.length} tools\n`);
   console.log("DIAGNOSTIC TOOLS:");
   for (const tool of toolRegistry.filter((t) => t.category !== "action")) {
     console.log(`  ${tool.name.padEnd(28)} ${tool.description.substring(0, 80)}`);
@@ -49,7 +49,7 @@ if (listToolsFlag) {
 // Enable action tools if flag is present
 if (allowActions) {
   enableActions();
-  console.error("[winpulse-mcp] Action tools ENABLED (--allow-actions). Write operations are available.");
+  console.error("[winfolio-mcp] Action tools ENABLED (--allow-actions). Write operations are available.");
 }
 
 if (serveMode) {
@@ -58,7 +58,7 @@ if (serveMode) {
 } else {
   // MCP stdio mode (Claude, Kiro, Cursor, etc.)
   const server = new McpServer({
-    name: "winpulse-mcp",
+    name: "winfolio-mcp",
     version: "0.4.0",
   });
 
@@ -83,9 +83,9 @@ if (serveMode) {
 
   const transport = new StdioServerTransport();
   server.connect(transport).then(() => {
-    console.error("[winpulse-mcp] Server started on stdio transport");
+    console.error("[winfolio-mcp] Server started on stdio transport");
   }).catch((error) => {
-    console.error("[winpulse-mcp] Fatal error:", error);
+    console.error("[winfolio-mcp] Fatal error:", error);
     process.exit(1);
   });
 }

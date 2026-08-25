@@ -1,4 +1,4 @@
-# WinPulse MCP Server
+# WinFolio MCP Server
 
 **The most comprehensive Windows system health toolkit for AI assistants.**
 
@@ -38,9 +38,9 @@ Add to your MCP client config (Claude Desktop, Kiro, Cursor):
 ```json
 {
   "mcpServers": {
-    "winpulse": {
+    "winfolio": {
       "command": "node",
-      "args": ["C:/path/to/winpulse-mcp/dist/index.js"]
+      "args": ["C:/path/to/winfolio-mcp/dist/index.js"]
     }
   }
 }
@@ -51,9 +51,9 @@ With actions enabled:
 ```json
 {
   "mcpServers": {
-    "winpulse": {
+    "winfolio": {
       "command": "node",
-      "args": ["C:/path/to/winpulse-mcp/dist/index.js", "--allow-actions"]
+      "args": ["C:/path/to/winfolio-mcp/dist/index.js", "--allow-actions"]
     }
   }
 }

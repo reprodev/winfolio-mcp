@@ -37,7 +37,7 @@ export function startHttpServer(port: number = 7890): void {
   // Health check
   app.get("/", (c) => {
     return c.json({
-      name: "winpulse-mcp",
+      name: "winfolio-mcp",
       version: "0.4.0",
       description: "Windows System Health MCP Server — OpenAI-compatible HTTP mode",
       endpoints: {
@@ -148,7 +148,7 @@ export function startHttpServer(port: number = 7890): void {
         id: requestId,
         object: "chat.completion",
         created: Math.floor(Date.now() / 1000),
-        model: "winpulse-mcp",
+        model: "winfolio-mcp",
         choices: [
           {
             index: 0,
@@ -181,7 +181,7 @@ export function startHttpServer(port: number = 7890): void {
           id: requestId,
           object: "chat.completion",
           created: Math.floor(Date.now() / 1000),
-          model: "winpulse-mcp",
+          model: "winfolio-mcp",
           choices: [
             {
               index: 0,
@@ -200,7 +200,7 @@ export function startHttpServer(port: number = 7890): void {
           id: requestId,
           object: "chat.completion",
           created: Math.floor(Date.now() / 1000),
-          model: "winpulse-mcp",
+          model: "winfolio-mcp",
           choices: [
             {
               index: 0,
@@ -218,14 +218,14 @@ export function startHttpServer(port: number = 7890): void {
       id: requestId,
       object: "chat.completion",
       created: Math.floor(Date.now() / 1000),
-      model: "winpulse-mcp",
+      model: "winfolio-mcp",
       choices: [
         {
           index: 0,
           message: {
             role: "assistant",
             content: [
-              "I'm WinPulse — a Windows system health assistant. I can help with:",
+              "I'm WinFolio — a Windows system health assistant. I can help with:",
               "",
               ...getActiveTools().map((t) => `- **${t.name}**: ${t.description}`),
               "",
@@ -240,8 +240,8 @@ export function startHttpServer(port: number = 7890): void {
   });
 
   // Start server
-  console.error(`[winpulse-mcp] HTTP server starting on http://localhost:${port}`);
-  console.error(`[winpulse-mcp] Endpoints:`);
+  console.error(`[winfolio-mcp] HTTP server starting on http://localhost:${port}`);
+  console.error(`[winfolio-mcp] Endpoints:`);
   console.error(`  GET  http://localhost:${port}/           — Server info`);
   console.error(`  GET  http://localhost:${port}/v1/tools   — List tools (OpenAI format)`);
   console.error(`  POST http://localhost:${port}/v1/tools/:name — Invoke a tool directly`);
@@ -250,7 +250,7 @@ export function startHttpServer(port: number = 7890): void {
 
   serve({ fetch: app.fetch, port });
 
-  console.error(`[winpulse-mcp] Server running. Press Ctrl+C to stop.`);
+  console.error(`[winfolio-mcp] Server running. Press Ctrl+C to stop.`);
 }
 
 /**

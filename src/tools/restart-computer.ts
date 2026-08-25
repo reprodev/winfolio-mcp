@@ -13,7 +13,7 @@ export async function restartComputer(params?: {
   reason?: string;
   cancel?: boolean;
 }): Promise<RestartComputerResult> {
-  const { delay = 60, reason = "WinPulse scheduled restart", cancel = false } = params || {};
+  const { delay = 60, reason = "WinFolio scheduled restart", cancel = false } = params || {};
 
   if (cancel) {
     const cancelCommand = `shutdown /a 2>&1; Write-Output "cancelled"`;

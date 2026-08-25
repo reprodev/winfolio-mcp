@@ -35,7 +35,7 @@ const PORT_MAP: Record<number, string> = {
   5500: "Live Server (VS Code)",
   5555: "Android ADB",
   6379: "Redis",
-  7890: "WinPulse HTTP",
+  7890: "WinFolio HTTP",
   8000: "Django / PHP",
   8080: "HTTP Alt (Tomcat/Spring)",
   8081: "React Native Metro",

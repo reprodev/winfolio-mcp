@@ -127,7 +127,7 @@ export function formatToolResponse(toolName: string, response: ToolResponse): st
 }
 
 /**
- * The complete tool registry — single source of truth for all WinPulse tools.
+ * The complete tool registry — single source of truth for all WinFolio tools.
  * Both the MCP server and the HTTP server import from here.
  */
 export const toolRegistry: ToolDefinition[] = [
@@ -413,7 +413,7 @@ export const toolRegistry: ToolDefinition[] = [
   {
     name: "performance_baseline",
     description:
-      "Capture a performance snapshot (CPU, RAM, disk, processes) and compare against the previous baseline. Useful for detecting degradation over time. Saves snapshots to ~/.winpulse/baseline.json.",
+      "Capture a performance snapshot (CPU, RAM, disk, processes) and compare against the previous baseline. Useful for detecting degradation over time. Saves snapshots to ~/.winfolio/baseline.json.",
     parameters: {
       save: z.boolean().optional().describe("Whether to save this snapshot as the new baseline (default: true)"),
     },
@@ -1089,9 +1089,9 @@ export const toolRegistry: ToolDefinition[] = [
   {
     name: "system_report",
     description:
-      "Generate a comprehensive system health report as a Markdown file. Runs all diagnostic tools and exports results to ~/.winpulse/. Useful for sharing with team or attaching to support tickets.",
+      "Generate a comprehensive system health report as a Markdown file. Runs all diagnostic tools and exports results to ~/.winfolio/. Useful for sharing with team or attaching to support tickets.",
     parameters: {
-      outputPath: z.string().optional().describe("Custom output file path (default: ~/.winpulse/winpulse-report-<timestamp>.md)"),
+      outputPath: z.string().optional().describe("Custom output file path (default: ~/.winfolio/winfolio-report-<timestamp>.md)"),
     },
     handler: async (params) => {
       const result = await systemReport({
@@ -1389,7 +1389,7 @@ export const toolRegistry: ToolDefinition[] = [
       "Create a Windows System Restore point. Run before making significant system changes. Requires Administrator. WARNING: Write action. Requires --allow-actions flag.",
     category: "action",
     parameters: {
-      description: z.string().optional().describe("Description for the restore point (default: 'WinPulse - Manual restore point')"),
+      description: z.string().optional().describe("Description for the restore point (default: 'WinFolio - Manual restore point')"),
     },
     handler: async (params) => {
       const result = await createRestorePoint({

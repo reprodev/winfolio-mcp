@@ -10,7 +10,7 @@ interface CreateRestorePointResult {
 export async function createRestorePoint(params?: {
   description?: string;
 }): Promise<CreateRestorePointResult> {
-  const { description = "WinPulse - Manual restore point" } = params || {};
+  const { description = "WinFolio - Manual restore point" } = params || {};
 
   const safeDesc = description.replace(/"/g, "'").substring(0, 200);
 

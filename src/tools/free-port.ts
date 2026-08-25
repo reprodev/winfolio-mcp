@@ -81,7 +81,7 @@ export async function freePort(params: { port: number; force?: boolean }): Promi
   if (!killResult.success) {
     throw new Error(
       `Found '${processName}' (PID ${pid}) on port ${port} but failed to kill it: ${killResult.error}. ` +
-        `Try with force=true or run WinPulse as Administrator.`
+        `Try with force=true or run WinFolio as Administrator.`
     );
   }
 

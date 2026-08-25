@@ -96,7 +96,7 @@ export async function restartService(params: {
   if (!actionResult.success) {
     throw new Error(
       `Failed to ${action} service '${displayName}': ${actionResult.error}. ` +
-        `This may require elevated privileges — run WinPulse as Administrator.`
+        `This may require elevated privileges — run WinFolio as Administrator.`
     );
   }
 

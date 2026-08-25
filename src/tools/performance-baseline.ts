@@ -35,7 +35,7 @@ interface PerformanceBaselineResult {
   recommendations: string[];
 }
 
-const BASELINE_DIR = join(homedir(), ".winpulse");
+const BASELINE_DIR = join(homedir(), ".winfolio");
 const BASELINE_FILE = join(BASELINE_DIR, "baseline.json");
 
 async function loadPreviousBaseline(): Promise<PerformanceSnapshot | null> {

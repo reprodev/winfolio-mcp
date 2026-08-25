@@ -1,11 +1,11 @@
 {
-  "name": "winpulse-mcp",
+  "name": "winfolio-mcp",
   "version": "0.4.0",
   "description": "Windows System Health MCP Server — diagnostics, write actions, and monitoring with actionable recommendations for AI assistants",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "winpulse-mcp": "dist/index.js"
+    "winfolio-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
