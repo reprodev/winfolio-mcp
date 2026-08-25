@@ -80,6 +80,10 @@ import { usbDevices } from "./usb-devices.js";
 import { diskHealth } from "./disk-health.js";
 import { taskManagerSummary } from "./task-manager-summary.js";
 import { screenRecording } from "./screen-recording.js";
+import { restartComputer } from "./restart-computer.js";
+import { disableStartupItem } from "./disable-startup-item.js";
+import { createRestorePoint } from "./create-restore-point.js";
+import { setPowerPlan } from "./set-power-plan.js";
 
 /**
  * Unified tool definition interface.
@@ -1341,6 +1345,72 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { newMode: result.newMode, previousMode: result.previousMode },
       };
+    },
+  },
+  {
+    name: "restart_computer",
+    description:
+      "Schedule a system restart with a configurable delay (default 60s). Can also cancel a pending restart. WARNING: Write action. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      delay: z.number().optional().describe("Delay in seconds before restart (default: 60, max: 86400)"),
+      reason: z.string().optional().describe("Reason for restart (shown in shutdown notification)"),
+      cancel: z.boolean().optional().describe("Set to true to cancel a previously scheduled restart"),
+    },
+    handler: async (params) => {
+      const result = await restartComputer({
+        delay: params.delay as number | undefined,
+        reason: params.reason as string | undefined,
+        cancel: params.cancel as boolean | undefined,
+      });
+      return { summary: result.summary, recommendations: result.recommendations, data: { scheduled: result.scheduled, delaySeconds: result.delaySeconds } };
+    },
+  },
+  {
+    name: "disable_startup_item",
+    description:
+      "Disable (or re-enable) a startup program by name. Equivalent to toggling in Task Manager > Startup. WARNING: Write action. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      name: z.string().describe("Exact name of the startup item (from startup_impact tool)"),
+      enable: z.boolean().optional().describe("Set to true to re-enable a previously disabled item (default: false = disable)"),
+    },
+    handler: async (params) => {
+      const result = await disableStartupItem({
+        name: params.name as string,
+        enable: params.enable as boolean | undefined,
+      });
+      return { summary: result.summary, recommendations: result.recommendations, data: { success: result.success, itemName: result.itemName, action: result.action } };
+    },
+  },
+  {
+    name: "create_restore_point",
+    description:
+      "Create a Windows System Restore point. Run before making significant system changes. Requires Administrator. WARNING: Write action. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      description: z.string().optional().describe("Description for the restore point (default: 'WinPulse - Manual restore point')"),
+    },
+    handler: async (params) => {
+      const result = await createRestorePoint({
+        description: params.description as string | undefined,
+      });
+      return { summary: result.summary, recommendations: result.recommendations, data: { created: result.created, description: result.description } };
+    },
+  },
+  {
+    name: "set_power_plan",
+    description:
+      "Switch the active Windows power plan. Affects CPU performance, screen timeout, and sleep settings. WARNING: Write action. Requires --allow-actions flag.",
+    category: "action",
+    parameters: {
+      plan: z.enum(["balanced", "high_performance", "power_saver", "ultimate"]).describe("Power plan to activate"),
+    },
+    handler: async (params) => {
+      const result = await setPowerPlan({
+        plan: params.plan as "balanced" | "high_performance" | "power_saver" | "ultimate",
+      });
+      return { summary: result.summary, recommendations: result.recommendations, data: { success: result.success, previousPlan: result.previousPlan, newPlan: result.newPlan } };
     },
   },
 ];

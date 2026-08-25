@@ -507,6 +507,18 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(dark.*mode|light.*mode|toggle.*theme|switch.*theme|night.*mode)\b/)) {
     return getToolByName("toggle_dark_mode") || null;
   }
+  if (lower.match(/\b(restart.*computer|reboot.*now|schedule.*restart|shutdown.*restart|cancel.*restart)\b/)) {
+    return getToolByName("restart_computer") || null;
+  }
+  if (lower.match(/\b(disable.*startup|enable.*startup|remove.*startup|stop.*startup.*item)\b/)) {
+    return getToolByName("disable_startup_item") || null;
+  }
+  if (lower.match(/\b(create.*restore|new.*restore.*point|make.*restore|backup.*before)\b/)) {
+    return getToolByName("create_restore_point") || null;
+  }
+  if (lower.match(/\b(set.*power.*plan|switch.*power.*plan|change.*power|ultimate.*performance)\b/)) {
+    return getToolByName("set_power_plan") || null;
+  }
 
   return null;
 }
