@@ -75,6 +75,11 @@ import { exploitProtection } from "./exploit-protection.js";
 import { privacySettings } from "./privacy-settings.js";
 import { powershellProfile } from "./powershell-profile.js";
 import { startupServices } from "./startup-services.js";
+import { fontList } from "./font-list.js";
+import { usbDevices } from "./usb-devices.js";
+import { diskHealth } from "./disk-health.js";
+import { taskManagerSummary } from "./task-manager-summary.js";
+import { screenRecording } from "./screen-recording.js";
 
 /**
  * Unified tool definition interface.
@@ -1093,6 +1098,61 @@ export const toolRegistry: ToolDefinition[] = [
         recommendations: result.recommendations,
         data: { filePath: result.filePath, toolsRun: result.toolsRun, toolsFailed: result.toolsFailed },
       };
+    },
+  },
+
+  // ===== ADDITIONAL DIAGNOSTICS =====
+
+  {
+    name: "font_list",
+    description:
+      "List installed system fonts with family, style (Regular/Bold/Italic), and file info. Searchable. Flags oversized font libraries that slow apps.",
+    parameters: {
+      search: z.string().optional().describe("Search fonts by name (e.g. 'mono', 'comic', 'arial')"),
+    },
+    handler: async (params) => {
+      const result = await fontList({ search: params.search as string | undefined });
+      return { summary: result.summary, recommendations: result.recommendations, data: { fonts: result.fonts, totalCount: result.totalCount, families: result.families } };
+    },
+  },
+  {
+    name: "usb_devices",
+    description:
+      "List connected USB devices: peripherals, hubs, and ejectable drives. Shows device class and manufacturer.",
+    parameters: {},
+    handler: async () => {
+      const result = await usbDevices();
+      return { summary: result.summary, recommendations: result.recommendations, data: { devices: result.devices, connectedCount: result.connectedCount, ejectableCount: result.ejectableCount } };
+    },
+  },
+  {
+    name: "disk_health",
+    description:
+      "Check physical drive health via S.M.A.R.T./StorageReliability: health status, temperature, power-on hours, SSD wear level. The #1 predictor of drive failure.",
+    parameters: {},
+    handler: async () => {
+      const result = await diskHealth();
+      return { summary: result.summary, recommendations: result.recommendations, data: { disks: result.disks, allHealthy: result.allHealthy } };
+    },
+  },
+  {
+    name: "task_manager_summary",
+    description:
+      "Quick all-in-one snapshot like Task Manager's Performance tab: CPU%, RAM, Disk I/O, Network throughput, and GPU utilization in a single call.",
+    parameters: {},
+    handler: async () => {
+      const result = await taskManagerSummary();
+      return { summary: result.summary, recommendations: result.recommendations, data: { cpu: result.cpu, memory: result.memory, disk: result.disk, network: result.network, gpu: result.gpu } };
+    },
+  },
+  {
+    name: "screen_recording",
+    description:
+      "Detect if screen recording, streaming, or screen sharing software is currently active. Privacy awareness tool.",
+    parameters: {},
+    handler: async () => {
+      const result = await screenRecording();
+      return { summary: result.summary, recommendations: result.recommendations, data: { detected: result.detected, processes: result.processes } };
     },
   },
 

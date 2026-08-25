@@ -427,6 +427,21 @@ function detectToolFromMessage(message: string): ToolDefinition | null {
   if (lower.match(/\b(powershell.*profile|ps.*profile|\$profile|profile.*load|slow.*powershell)\b/)) {
     return getToolByName("powershell_profile") || null;
   }
+  if (lower.match(/\b(font|typeface|installed.*font|system.*font)\b/)) {
+    return getToolByName("font_list") || null;
+  }
+  if (lower.match(/\b(usb|usb.*device|flash.*drive|external.*drive|eject)\b/)) {
+    return getToolByName("usb_devices") || null;
+  }
+  if (lower.match(/\b(disk.*health|smart|drive.*fail|ssd.*wear|hdd.*health|power.*on.*hour)\b/)) {
+    return getToolByName("disk_health") || null;
+  }
+  if (lower.match(/\b(task.*manager|performance.*tab|all.*in.*one|quick.*snapshot|system.*snapshot)\b/)) {
+    return getToolByName("task_manager_summary") || null;
+  }
+  if (lower.match(/\b(screen.*record|screen.*shar|streaming|obs|being.*record|someone.*watch)\b/)) {
+    return getToolByName("screen_recording") || null;
+  }
   if (lower.match(/\b(startup.*service|auto.*start.*service|boot.*service|service.*boot|failed.*service.*start)\b/)) {
     return getToolByName("startup_services") || null;
   }
