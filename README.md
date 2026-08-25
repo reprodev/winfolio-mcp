@@ -2,7 +2,7 @@
 
 **The most comprehensive Windows system health toolkit for AI assistants.**
 
-87 tools covering diagnostics, security, developer workflows, hardware monitoring, networking, and system maintenance — all accessible via MCP (Claude, Kiro, Cursor) or an OpenAI-compatible HTTP API (Ollama, LM Studio, Open WebUI).
+85 tools covering diagnostics, security, developer workflows, hardware monitoring, networking, and system maintenance — all accessible via MCP (Claude, Kiro, Cursor) or an OpenAI-compatible HTTP API (Ollama, LM Studio, Open WebUI).
 
 Every tool returns actionable recommendations, not just raw data.
 
@@ -75,7 +75,7 @@ Endpoints:
 - `POST /v1/tools/:name` — Invoke a tool directly
 - `POST /v1/chat/completions` — OpenAI-compatible chat with auto tool routing
 
-## Tools (87 total)
+## Tools (85 total)
 
 ### Core Diagnostics (7)
 
@@ -130,11 +130,10 @@ Endpoints:
 | `large_files` | Find biggest files on disk by size |
 | `duplicate_files` | Find identical files wasting space (MD5 hash) |
 
-### Performance & Troubleshooting (5)
+### Performance & Troubleshooting (4)
 
 | Tool | Description |
 |------|-------------|
-| `task_manager_summary` | All-in-one CPU/RAM/Disk/Network/GPU snapshot |
 | `memory_leaks` | Detect processes with growing memory, excessive handles |
 | `crash_dumps` | BSOD minidumps, app crashes, crash frequency |
 | `pending_reboots` | Check all reboot-required flags |
@@ -212,14 +211,14 @@ Endpoints:
 | `usb_devices` | Connected USB peripherals and drives |
 | `disk_health` | S.M.A.R.T. data, wear level, drive failure prediction |
 | `screen_recording` | Detect active recording/sharing software |
-| `ollama_models` | Local Ollama model inventory |
+| `task_manager_summary` | All-in-one CPU/RAM/Disk/Network/GPU snapshot |
 
 ### Integrations (2)
 
 | Tool | Description |
 |------|-------------|
+| `ollama_models` | Local Ollama model inventory |
 | `system_report` | Generate full Markdown health report |
-| `toast_notify` | Send Windows toast notifications (action) |
 
 ### Write Actions (12, require `--allow-actions`)
 
