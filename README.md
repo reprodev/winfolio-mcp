@@ -1,10 +1,22 @@
-# WinFolio MCP Server
+<div align="center">
+  <img src="assets/logo.svg" alt="WinFolio MCP" width="480" />
+  <br /><br />
+  <p><strong>The most comprehensive Windows system health toolkit for AI assistants.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/tools-85-2563eb?style=flat-square" alt="85 tools" />
+    <img src="https://img.shields.io/badge/platform-Windows_10%2F11-0078D6?style=flat-square&logo=windows" alt="Windows" />
+    <img src="https://img.shields.io/badge/transport-MCP_%7C_HTTP-10b981?style=flat-square" alt="MCP + HTTP" />
+    <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node 20+" />
+    <img src="https://img.shields.io/badge/license-MIT-yellow?style=flat-square" alt="MIT License" />
+    <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  </p>
+  <p>
+    85 tools covering diagnostics, security, developer workflows, hardware monitoring, networking, and system maintenance — accessible via MCP (Claude, Kiro, Cursor) or OpenAI-compatible HTTP (Ollama, LM Studio, Open WebUI).
+  </p>
+  <p><em>Every tool returns actionable recommendations, not just raw data.</em></p>
+</div>
 
-**The most comprehensive Windows system health toolkit for AI assistants.**
-
-85 tools covering diagnostics, security, developer workflows, hardware monitoring, networking, and system maintenance — all accessible via MCP (Claude, Kiro, Cursor) or an OpenAI-compatible HTTP API (Ollama, LM Studio, Open WebUI).
-
-Every tool returns actionable recommendations, not just raw data.
+---
 
 ## Quick Start
 

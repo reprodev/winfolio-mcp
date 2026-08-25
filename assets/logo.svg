@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" fill="none">
+  <!-- Background pill shape -->
+  <rect x="2" y="2" width="476" height="116" rx="16" fill="#0f172a" stroke="#1e40af" stroke-width="2"/>
+  
+  <!-- Windows-inspired grid icon -->
+  <g transform="translate(24, 24)">
+    <!-- Four quadrant grid representing Windows + dashboard -->
+    <rect x="0" y="0" width="32" height="32" rx="4" fill="#3b82f6"/>
+    <rect x="36" y="0" width="32" height="32" rx="4" fill="#60a5fa"/>
+    <rect x="0" y="36" width="32" height="32" rx="4" fill="#60a5fa"/>
+    <rect x="36" y="36" width="32" height="32" rx="4" fill="#3b82f6"/>
+    
+    <!-- Pulse/heartbeat line overlay -->
+    <path d="M 4 40 L 18 40 L 24 28 L 32 52 L 38 34 L 44 40 L 64 40" 
+          stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  
+  <!-- WinFolio text -->
+  <text x="120" y="72" font-family="Segoe UI, -apple-system, sans-serif" font-size="42" font-weight="700" fill="#f8fafc">
+    Win<tspan fill="#3b82f6">Folio</tspan>
+  </text>
+  
+  <!-- MCP subtitle -->
+  <text x="310" y="72" font-family="Segoe UI, -apple-system, sans-serif" font-size="18" font-weight="400" fill="#64748b">
+    MCP
+  </text>
+  
+  <!-- Tagline -->
+  <text x="120" y="96" font-family="Segoe UI, -apple-system, sans-serif" font-size="13" font-weight="400" fill="#94a3b8">
+    Windows System Health Toolkit for AI Assistants
+  </text>
+</svg>
