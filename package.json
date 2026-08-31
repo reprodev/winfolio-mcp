@@ -13,7 +13,8 @@
     "start:actions": "node dist/index.js --allow-actions",
     "serve": "node dist/index.js --serve",
     "serve:actions": "node dist/index.js --serve --allow-actions",
-    "dev": "tsc --watch"
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "mcp",

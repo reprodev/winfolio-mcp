@@ -3,6 +3,7 @@
   <br /><br />
   <p><strong>The most comprehensive Windows system health toolkit for AI assistants.</strong></p>
   <p>
+    <a href="https://github.com/reprodev/winfolio-mcp/actions/workflows/ci.yml"><img src="https://github.com/reprodev/winfolio-mcp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <img src="https://img.shields.io/badge/tools-85-2563eb?style=flat-square" alt="85 tools" />
     <img src="https://img.shields.io/badge/platform-Windows_10%2F11-0078D6?style=flat-square&logo=windows" alt="Windows" />
     <img src="https://img.shields.io/badge/transport-MCP_%7C_HTTP-10b981?style=flat-square" alt="MCP + HTTP" />
