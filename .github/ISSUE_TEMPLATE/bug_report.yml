@@ -1,0 +1,36 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name
+      description: For example `disk_usage`. Leave blank if it is not tool-specific.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: version
+    attributes:
+      label: WinFolio version
+      description: Output of `node dist/index.js --version`
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Windows version, Node version, PowerShell version, and client (Claude, Kiro, Cursor, Ollama, ...)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      description: Remove usernames, IP addresses and other private data before pasting.
+      render: shell

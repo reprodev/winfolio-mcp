@@ -1,0 +1,23 @@
+name: Tool or feature request
+description: Suggest a new tool or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to be able to check or do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested behavior
+      description: What should the tool return, and what recommendations should it give?
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Read-only diagnostic
+        - Write action (requires --allow-actions)
+        - Other
