@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
+import { VERSION } from "./version.js";
 import {
   getToolByName,
   getToolsAsOpenAIFormat,
@@ -38,7 +39,7 @@ export function startHttpServer(port: number = 7890): void {
   app.get("/", (c) => {
     return c.json({
       name: "winfolio-mcp",
-      version: "0.4.0",
+      version: VERSION,
       description: "Windows System Health MCP Server — OpenAI-compatible HTTP mode",
       endpoints: {
         "GET /v1/tools": "List available tools in OpenAI function-calling format",

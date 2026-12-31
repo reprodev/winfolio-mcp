@@ -13,6 +13,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { toolRegistry, formatToolResponse, getActiveTools, enableActions } from "./tools/registry.js";
 import { startHttpServer } from "./http-server.js";
+import { VERSION } from "./version.js";
 
 const args = process.argv.slice(2);
 const serveMode = args.includes("--serve");
@@ -24,7 +25,7 @@ const port = portArg ? parseInt(portArg.split("=")[1], 10) : 7890;
 
 // --version: print version and exit
 if (versionFlag) {
-  console.log(`winfolio-mcp v0.4.0`);
+  console.log(`winfolio-mcp v${VERSION}`);
   console.log(`Tools: ${toolRegistry.length} total (${toolRegistry.filter((t) => t.category !== "action").length} diagnostics, ${toolRegistry.filter((t) => t.category === "action").length} actions)`);
   console.log(`Transports: MCP stdio (default), HTTP (--serve)`);
   process.exit(0);
@@ -59,7 +60,7 @@ if (serveMode) {
   // MCP stdio mode (Claude, Kiro, Cursor, etc.)
   const server = new McpServer({
     name: "winfolio-mcp",
-    version: "0.4.0",
+    version: VERSION,
   });
 
   // Register all active tools from the unified registry
